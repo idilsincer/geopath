@@ -1,0 +1,1568 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<title>GEOPATH — Proje İlerleme Sunumu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#070b0f;--bg1:#0b1218;--bg2:#101a22;--bg3:#16232d;
+    --line:#1e3038;--line2:#2b4451;
+    --t0:#e8f1f2;--t1:#a7bdc2;--t2:#6d8489;
+    --acc:#37d6c4;--accd:#1d8a80;
+    --amb:#e3b341;--red:#e25555;--grn:#56c271;--blu:#4a9fe0;--vio:#9b7ee8;
+    --mono:'JetBrains Mono',Consolas,monospace;
+    --sans:'Inter','Segoe UI',Helvetica,Arial,sans-serif;
+  }
+  html,body{background:var(--bg)}
+  body{font-family:var(--sans);color:var(--t0);-webkit-font-smoothing:antialiased}
+  @page{size:1280px 720px;margin:0}
+  .slide{width:1280px;height:720px;padding:38px 52px 46px;position:relative;overflow:hidden;
+    page-break-after:always;break-after:page;
+    background:radial-gradient(1000px 460px at 88% -14%,rgba(55,214,196,.075),transparent 62%),
+      radial-gradient(760px 380px at -8% 108%,rgba(74,159,224,.05),transparent 60%),var(--bg)}
+  .slide:last-child{page-break-after:auto}
+  .kicker{font-family:var(--mono);font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--acc);display:flex;align-items:center;gap:9px}
+  .kicker::before{content:'';width:17px;height:1px;background:var(--accd)}
+  .kicker .sep{color:var(--line2)}
+  .kicker .minor{color:var(--t2);letter-spacing:.16em}
+  h1.title{font-size:25px;font-weight:600;letter-spacing:-.015em;margin-top:6px;line-height:1.15}
+  .sub{color:var(--t2);font-size:10.5px;margin-top:5px;line-height:1.5;max-width:1040px}
+  .rule{height:1px;background:linear-gradient(90deg,var(--line2),rgba(43,68,81,.12) 72%,transparent);margin:12px 0 14px}
+  .foot{position:absolute;left:52px;right:52px;bottom:14px;display:flex;justify-content:space-between;
+    font-family:var(--mono);font-size:8.5px;letter-spacing:.12em;color:var(--t2);text-transform:uppercase;
+    border-top:1px solid var(--line);padding-top:7px}
+  .foot b{color:var(--t1);font-weight:500}
+  .panel{background:var(--bg1);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+  .panel-h{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--t1);
+    margin-bottom:9px;display:flex;align-items:center;gap:7px}
+  .panel-h .num{color:var(--acc);font-weight:600}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  table.tbl{width:100%;border-collapse:collapse;font-size:10px}
+  .tbl th{text-align:left;font-family:var(--mono);font-size:8px;letter-spacing:.13em;text-transform:uppercase;
+    color:var(--t2);padding:0 7px 5px;border-bottom:1px solid var(--line2);font-weight:500;white-space:nowrap}
+  .tbl td{padding:4.5px 7px;border-bottom:1px solid var(--line);color:var(--t1);vertical-align:top;line-height:1.35}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl td.k{color:var(--t0)}
+  .tbl td.m{font-family:var(--mono);font-size:9px;white-space:nowrap}
+  .tbl.dense td{padding:3.5px 6px}
+  .pill{display:inline-block;padding:1px 6px;border-radius:3px;font-family:var(--mono);font-size:8px;letter-spacing:.03em;white-space:nowrap}
+  .pill.ok{background:rgba(86,194,113,.14);color:var(--grn)}
+  .pill.wip{background:rgba(227,179,65,.14);color:var(--amb)}
+  .pill.todo{background:rgba(109,132,137,.16);color:var(--t2)}
+  .pill.must{background:rgba(226,85,85,.13);color:#ff9b9b}
+  .pill.should{background:rgba(227,179,65,.12);color:#f0c96b}
+  .pill.could{background:rgba(74,159,224,.12);color:#8bc4ea}
+  .mono{font-family:var(--mono)}
+  .big{font-family:var(--mono);font-size:22px;font-weight:600;line-height:1.1}
+  .lbl{font-family:var(--mono);font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--t2)}
+  .note{font-size:9.5px;color:var(--t2);line-height:1.5}
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:10px;padding:3.5px 0;border-bottom:1px solid rgba(30,48,56,.7)}
+  .kv:last-child{border-bottom:none}
+  .kv span:first-child{color:var(--t2)}
+  .kv span:last-child{font-family:var(--mono);font-size:9.5px;color:var(--t0)}
+  .stat{border-left:2px solid var(--accd);padding-left:9px}
+  .stat .v{font-family:var(--mono);font-size:18px;font-weight:600;color:var(--t0);line-height:1.1}
+  .stat .l{font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--t2);margin-top:3px}
+  .li{display:flex;gap:7px;font-size:10px;color:var(--t1);line-height:1.5;margin-bottom:5px}
+  .li .b{color:var(--acc);font-family:var(--mono);font-size:9px;flex-shrink:0;margin-top:1px}
+  .shot{border:1px solid var(--line2);border-radius:4px;overflow:hidden;background:#05080a}
+  .shot img{display:block;width:100%}
+  .cap{font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--t2);margin-top:5px}
+</style>
+</head>
+<body>
+<!-- 01 COVER -->
+<section class="slide" style="padding:0">
+  <div style="position:absolute;inset:0;background:
+      radial-gradient(900px 520px at 78% 22%,rgba(55,214,196,.13),transparent 64%),
+      radial-gradient(700px 420px at 12% 92%,rgba(74,159,224,.09),transparent 62%)"></div>
+  <div style="position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,var(--acc),var(--accd) 46%,transparent)"></div>
+  <div style="position:absolute;inset:0;padding:0 74px;display:flex;flex-direction:column;justify-content:center">
+    <div class="kicker" style="font-size:10.5px"><span class="minor">Proje İlerleme Sunumu</span><span class="sep">/</span>2026 Güz</div>
+    <div style="display:flex;align-items:flex-end;gap:20px;margin-top:16px">
+      <div style="font-family:var(--mono);font-size:60px;font-weight:700;letter-spacing:.16em;line-height:1">GEOPATH</div>
+      <div style="padding-bottom:10px">
+        <div style="font-size:15px;color:var(--t0);font-weight:500">Arazi İstihbaratı ve Hareketlilik Karar Destek Sistemi</div>
+        <div style="font-size:11.5px;color:var(--t2);margin-top:4px">Uydu görüntüsü işleme ile konvoy güzergâhı ve birlik konuşlanma alanı analizi</div>
+      </div>
+    </div>
+    <div style="height:1px;background:linear-gradient(90deg,var(--line2),transparent);margin:26px 0 22px;max-width:900px"></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:26px;max-width:940px">
+      <div><div class="lbl">Ders</div><div style="font-size:11px;color:var(--t1);margin-top:4px">Yazılım Mühendisliği Projesi</div></div>
+      <div><div class="lbl">Hazırlayan</div><div style="font-size:11px;color:var(--t1);margin-top:4px">………………………………</div></div>
+      <div><div class="lbl">Danışman</div><div style="font-size:11px;color:var(--t1);margin-top:4px">………………………………</div></div>
+      <div><div class="lbl">Tarih / Sürüm</div><div style="font-size:11px;color:var(--t1);margin-top:4px">16.11.2026 · v0.1.0</div></div>
+    </div>
+    <div style="display:flex;gap:30px;margin-top:34px">
+      <div class="stat"><div class="v">9</div><div class="l">Model bileşeni</div></div>
+      <div class="stat"><div class="v">7</div><div class="l">Araç profili</div></div>
+      <div class="stat"><div class="v">14</div><div class="l">Birim testi</div></div>
+      <div class="stat"><div class="v">~1–4 s</div><div class="l">75 km² analiz</div></div>
+      <div class="stat"><div class="v">%100</div><div class="l">Deterministik çıktı</div></div>
+    </div>
+  </div>
+  <div style="position:absolute;right:54px;bottom:26px;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;color:var(--t2)">GEOPATH · DEMO: localhost:5173</div>
+</section>
+
+<!-- 02 AGENDA -->
+<section class="slide">
+  <div class="kicker"><span class="minor">İçindekiler</span></div>
+  <h1 class="title">Sunum akışı</h1>
+  <div class="rule"></div>
+  <div class="g2" style="grid-template-columns:1.15fr .85fr;gap:26px">
+    <div>
+      <div style="display:flex;gap:12px;margin-bottom:16px">
+        <div class="mono" style="font-size:22px;color:var(--accd);width:34px">01</div>
+        <div style="flex:1">
+          <div style="font-size:12.5px;font-weight:500">Projenin Amacı ve Hedefleri</div>
+          <div class="note" style="margin-top:2px">Problem tanımı, hedef kitle, SMART hedefler, kapsam sınırları</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:16px">
+        <div class="mono" style="font-size:22px;color:var(--accd);width:34px">02</div>
+        <div style="flex:1">
+          <div style="font-size:12.5px;font-weight:500">Bölüm A — Proje Durumu</div>
+          <div class="note" style="margin-top:2px">Kullanılan teknolojiler · tamamlanan ve kalan görevler · Gantt · çalışma günlüğü</div>
+          <div style="display:flex;gap:5px;margin-top:6px">
+            <span class="pill ok">5 slayt</span><span class="pill todo">A1–A5</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-bottom:16px">
+        <div class="mono" style="font-size:22px;color:var(--accd);width:34px">03</div>
+        <div style="flex:1">
+          <div style="font-size:12.5px;font-weight:500">Bölüm B — Danışmanlık ve Gereksinimler</div>
+          <div class="note" style="margin-top:2px">Danışman görüşmeleri tablosu · işlevsel / işlevsel olmayan gereksinimler</div>
+          <div style="display:flex;gap:5px;margin-top:6px">
+            <span class="pill ok">2 slayt</span><span class="pill todo">B1–B2</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px">
+        <div class="mono" style="font-size:22px;color:var(--accd);width:34px">04</div>
+        <div style="flex:1">
+          <div style="font-size:12.5px;font-weight:500">Bölüm C — Yazılım Tasarımı</div>
+          <div class="note" style="margin-top:2px">Süreç modeli · mimari · UML (use case, sınıf, sıralama) · akış şemaları · ER · arayüz · test</div>
+          <div style="display:flex;gap:5px;margin-top:6px">
+            <span class="pill ok">11 slayt</span><span class="pill todo">C1–C4</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="panel" style="margin-bottom:12px">
+        <div class="panel-h"><span class="num">01</span>Demo kapsamı</div>
+        <div class="li"><span class="b">▸</span><span>AOI seçimi → 75 km² analiz (&lt;4 s)</span></div>
+        <div class="li"><span class="b">▸</span><span>8 tematik katman + lejant</span></div>
+        <div class="li"><span class="b">▸</span><span>Konvoy rota çözümü (A*)</span></div>
+        <div class="li"><span class="b">▸</span><span>Konuşlanma alanı sıralaması</span></div>
+        <div class="li" style="margin-bottom:0"><span class="b">▸</span><span>GeoJSON + metin rapor dışa aktarma</span></div>
+      </div>
+      <div class="panel" style="border-color:rgba(227,179,65,.28);background:rgba(227,179,65,.045)">
+        <div class="panel-h" style="color:var(--amb)"><span class="num" style="color:var(--amb)">!</span>Sunum öncesi not</div>
+        <div class="note" style="color:#cbb98a">Bu sunumdaki sayısal değerler, geliştirme ortamında çalışan sürümün gerçek çıktılarından alınmıştır. Model kalibrasyonu ve saha doğrulaması henüz yapılmamıştır; ilgili slaytlarda açıkça belirtilmiştir.</div>
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:12px;padding:9px 13px;display:flex;align-items:center;gap:16px">
+    <div class="lbl" style="flex-shrink:0">Sunum kuralları</div>
+    <div class="note" style="flex:1">Her slaytta sağ üstte bölüm kodu (A1…C4) · <span class="pill ok">Tamam</span> / <span class="pill wip">Planlı</span> / <span class="pill todo">Yok</span> rozetleri gerçek durumu gösterir · tüm sayısal değerler çalışan sürümden alınmıştır.</div>
+  </div>
+  <div class="foot"><span><b>GEOPATH</b> · Proje İlerleme Sunumu</span><span>02 / 24</span></div>
+</section>
+<!-- 03 PURPOSE -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm 01</span><span class="sep">/</span>Projenin Amacı ve Hedefleri</div>
+  <h1 class="title">Problem: arazi, araçtan bağımsız değerlendirilemez</h1>
+  <div class="sub">Aynı yamaç, bir ana muharebe tankı için geçilebilir; bir lojistik konvoyu için geçilemez. Mevcut harita araçları "arazi var mı" sorusunu yanıtlar, "bu araç buradan geçer mi" sorusunu yanıtlamaz.</div>
+  <div class="rule"></div>
+  <div class="g3" style="margin-bottom:14px">
+    <div class="panel">
+      <div class="panel-h"><span class="num">A</span>Problem</div>
+      <div class="li"><span class="b">▸</span><span>Hareketlilik kararı sezgisel: "tekerlekli geçer" varsayımı saha koşullarını yansıtmıyor.</span></div>
+      <div class="li"><span class="b">▸</span><span>Uydu görüntüsü ve yükseklik verisi açık kaynakta var, ancak araç teknik limitleriyle birleştirilmiyor.</span></div>
+      <div class="li" style="margin-bottom:0"><span class="b">▸</span><span>Konuşlanma alanı seçimi gizlilik / düzlük / su erişimi gibi çok kriterli bir denge gerektiriyor.</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="num">B</span>Hedef kitle</div>
+      <div class="kv"><span>Birincil</span><span>Harekât planlama subayı</span></div>
+      <div class="kv"><span>İkincil</span><span>İstihkam / keşif unsuru</span></div>
+      <div class="kv"><span>Üçüncül</span><span>Lojistik konvoy planlayıcı</span></div>
+      <div class="kv"><span>Kullanım</span><span>Masaüstü tarayıcı</span></div>
+      <div class="note" style="margin-top:7px">Tek kullanıcı rolü: analiz subayı. Çok kullanıcılı yetkilendirme kapsam dışı.</div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="num">C</span>Çözüm yaklaşımı</div>
+      <div class="li"><span class="b">1</span><span>Açık kaynak uydu görüntüsü → spektral indeksler</span></div>
+      <div class="li"><span class="b">2</span><span>Açık DEM → eğim / bakı / mikro-rölyef</span></div>
+      <div class="li"><span class="b">3</span><span>Araç teknik limitleri → hücre bazlı geçilebilirlik</span></div>
+      <div class="li"><span class="b">4</span><span>Maliyet yüzeyi → A* rota · konuşlanma araması</span></div>
+      <div class="note" style="margin-top:4px">Çıktı: harita üzerinde skorlanmış katman, güzergâh ve konuşlanma önerileri.</div>
+    </div>
+  </div>
+  <div class="panel" style="border-color:rgba(55,214,196,.3);background:rgba(55,214,196,.045);display:flex;align-items:center;gap:14px">
+    <div class="mono" style="font-size:9px;letter-spacing:.16em;color:var(--acc);flex-shrink:0">PROJE AMACI</div>
+    <div style="font-size:11.5px;line-height:1.5;color:var(--t0)">
+      Uydu görüntüsü işleme teknikleriyle arazi koşullarını analiz eden; askeri araçların teknik özelliklerine göre
+      <b style="color:var(--acc);font-weight:600">konvoy güzergâhı</b> ve <b style="color:var(--acc);font-weight:600">birlik konuşlanma alanı</b> önerilerini
+      harita üzerinde sunan web tabanlı bir karar destek sistemi geliştirmek.
+    </div>
+  </div>
+  <div class="g4" style="margin-top:14px">
+    <div class="panel" style="padding:10px 12px">
+      <div class="lbl">Kritik bağımlılık</div>
+      <div style="font-size:11px;color:var(--t0);margin-top:4px;line-height:1.4">Araç teknik limitleri</div>
+      <div class="note" style="margin-top:3px">Skorun tamamı bu limitlere göre normalize ediliyor; limit yanlışsa harita da yanlış.</div>
+    </div>
+    <div class="panel" style="padding:10px 12px">
+      <div class="lbl">Neden harita üzerinde?</div>
+      <div style="font-size:11px;color:var(--t0);margin-top:4px;line-height:1.4">Mekânsal karar</div>
+      <div class="note" style="margin-top:3px">Güzergâh ve konuşlanma seçimi konum bağımlı; tablo yerine harita doğal arayüz.</div>
+    </div>
+    <div class="panel" style="padding:10px 12px">
+      <div class="lbl">Neden açık kaynak?</div>
+      <div style="font-size:11px;color:var(--t0);margin-top:4px;line-height:1.4">Anahtar / maliyet yok</div>
+      <div class="note" style="margin-top:3px">Akademik prototip için lisans ve abonelik engeli olmadan tekrarlanabilirlik sağlıyor.</div>
+    </div>
+    <div class="panel" style="padding:10px 12px">
+      <div class="lbl">Başarı ölçütü</div>
+      <div style="font-size:11px;color:var(--t0);margin-top:4px;line-height:1.4">Gerekçelendirilebilirlik</div>
+      <div class="note" style="margin-top:3px">Her öneri için baskın kısıt ve güven değeri gösterilebilmeli — sağlandı.</div>
+    </div>
+  </div>
+  <div class="foot"><span><b>GEOPATH</b> · Proje İlerleme Sunumu</span><span>03 / 24</span></div>
+</section>
+
+<!-- 04 OBJECTIVES -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm 01</span><span class="sep">/</span>Hedefler ve Kapsam</div>
+  <h1 class="title">Ölçülebilir hedefler ve kapsam sınırları</h1>
+  <div class="rule"></div>
+  <div class="g2" style="grid-template-columns:1.25fr .75fr;gap:18px">
+    <div class="panel">
+      <div class="panel-h"><span class="num">H</span>SMART hedefler</div>
+      <table class="tbl">
+        <thead><tr><th style="width:34px">#</th><th>Hedef</th><th style="width:150px">Ölçüt</th><th style="width:74px">Durum</th></tr></thead>
+        <tbody>
+          <tr><td class="m">H1</td><td class="k">Uydu görüntüsünden arazi indeksleri türetmek (vejetasyon, su, doku, yapılaşma, yumuşak zemin)</td><td class="m">5 bağımsız katman</td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">H2</td><td class="k">DEM'den eğim, bakı ve mikro-rölyef hesaplamak</td><td class="m">2 ölçekli eğim</td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">H3</td><td class="k">Araç teknik limitlerine göre hücre bazlı 0–100 geçilebilirlik skoru üretmek</td><td class="m">6 kriter + 4 sert eşik</td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">H4</td><td class="k">Konvoy için en kısıtlayıcı aracı esas alan darboğaz modeli kurmak</td><td class="m">hücre bazlı min</td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">H5</td><td class="k">Çok noktalı en düşük maliyetli rota çözmek (A*)</td><td class="m">&lt; 2 s / 8 waypoint</td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">H6</td><td class="k">Konuşlanma alanlarını çok kriterli sıralamak</td><td class="m">kapasite + güven</td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">H7</td><td class="k">75 km² alanı etkileşimli sürede analiz etmek</td><td class="m">&lt; 5 s uçtan uca</td><td><span class="pill ok">~1–4 s</span></td></tr>
+          <tr><td class="m">H8</td><td class="k">Sonuçları GeoJSON ve metin rapor olarak dışa aktarmak</td><td class="m">2 format</td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">H9</td><td class="k">Modeli saha/gerçek veriyle doğrulamak ve kalibre etmek</td><td class="m">doğruluk metriği</td><td><span class="pill wip">Planlı</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="panel" style="margin-bottom:12px">
+        <div class="panel-h"><span class="num">✓</span>Kapsam içi</div>
+        <div class="li"><span class="b">▸</span><span>Tek AOI analizi, tek kullanıcı rolü</span></div>
+        <div class="li"><span class="b">▸</span><span>Optik uydu + açık DEM (tek zaman kesiti)</span></div>
+        <div class="li"><span class="b">▸</span><span>Tekerlekli / paletli kara araçları</span></div>
+        <div class="li"><span class="b">▸</span><span>Statik geçilebilirlik (hız, yük, dinamiği hariç)</span></div>
+        <div class="li" style="margin-bottom:0"><span class="b">▸</span><span>Karar desteği: skor + gerekçe + güven</span></div>
+      </div>
+      <div class="panel" style="border-color:rgba(226,85,85,.24);background:rgba(226,85,85,.04)">
+        <div class="panel-h" style="color:#ff9b9b"><span class="num" style="color:#ff9b9b">×</span>Kapsam dışı</div>
+        <div class="li"><span class="b" style="color:#ff9b9b">×</span><span>Tehdit / düşman modellemesi</span></div>
+        <div class="li"><span class="b" style="color:#ff9b9b">×</span><span>Hava ve deniz araçları</span></div>
+        <div class="li"><span class="b" style="color:#ff9b9b">×</span><span>Köprü, geçit, menfez tespiti</span></div>
+        <div class="li"><span class="b" style="color:#ff9b9b">×</span><span>Gerçek zamanlı trafik / hava durumu</span></div>
+        <div class="li" style="margin-bottom:0"><span class="b" style="color:#ff9b9b">×</span><span>Çok kullanıcılı yetkilendirme</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="g3" style="margin-top:12px">
+    <div class="panel" style="padding:9px 12px">
+      <div class="panel-h" style="margin-bottom:4px"><span class="num">H1–H9</span>Hedef kapsama</div>
+      <div style="display:flex;align-items:baseline;gap:8px">
+        <span class="mono" style="font-size:20px;color:var(--grn)">8/9</span>
+        <span class="note" style="margin:0">tamamlandı · H9 (doğrulama) planlı</span>
+      </div>
+      <div style="height:6px;background:var(--bg3);border-radius:2px;margin-top:7px;overflow:hidden;display:flex">
+        <div style="width:89%;background:linear-gradient(90deg,#37d6c4,#1d8a80)"></div>
+        <div style="width:11%;background:rgba(227,179,65,.5)"></div>
+      </div>
+    </div>
+    <div class="panel" style="padding:9px 12px">
+      <div class="panel-h" style="margin-bottom:4px"><span class="num">△</span>Kapsam kontrolü</div>
+      <div class="note">9 hedeften 8'i ölçülebilir çıktı ile kanıtlandı. Tek açık hedef doğrulama; kapsam dışı listesi danışmanla netleştirildi, kapsam kayması riski düşük.</div>
+    </div>
+    <div class="panel" style="padding:9px 12px">
+      <div class="panel-h" style="margin-bottom:4px"><span class="num">i</span>Kapsam dışı bırakma gerekçesi</div>
+      <div class="note">Her kapsam dışı madde ya <b style="color:var(--t1)">veri gerektiriyor</b> (tehdit, trafik) ya da <b style="color:var(--t1)">farklı bir ürün</b> (çok kullanıcılı yetkilendirme). Dikey dilim önce tamamlandı.</div>
+    </div>
+  </div>
+  <div class="foot"><span><b>GEOPATH</b> · Proje İlerleme Sunumu</span><span>04 / 24</span></div>
+</section>
+<!-- 05 A1 TECHNOLOGIES -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm A1</span><span class="sep">/</span>Kullanılan Teknolojiler</div>
+  <h1 class="title">Teknoloji yığını ve seçim gerekçeleri</h1>
+  <div class="rule"></div>
+  <table class="tbl">
+    <thead><tr><th style="width:110px">Katman</th><th style="width:210px">Teknoloji</th><th style="width:56px">Sürüm</th><th>Gerekçe</th><th style="width:120px">Alternatif</th></tr></thead>
+    <tbody>
+      <tr><td class="m k">Dil</td><td class="k">TypeScript (ES2022)</td><td class="m">5.7</td><td>İstemci ve sunucuda tek dil; veri modelleri (araç, katman, rota) iki tarafta da tipli. Görüntü işleme hataları derleme anında yakalanıyor.</td><td class="m" style="color:var(--t2)">Python + ayrı JS istemci</td></tr>
+      <tr><td class="m k">Çalışma ortamı</td><td class="k">Node.js</td><td class="m">20+</td><td>Yerleşik <span class="mono">fetch</span>, Web Streams ve tipli dizi (TypedArray) desteği; harici native bağımlılık yok.</td><td class="m" style="color:var(--t2)">Deno, Bun</td></tr>
+      <tr><td class="m k">API</td><td class="k">Express 4 + Zod</td><td class="m">4.21 / 3.24</td><td>Minimal HTTP katmanı; istek gövdeleri şema ile doğrulanıyor (bbox, araç listesi, waypoint sayısı).</td><td class="m" style="color:var(--t2)">Fastify, NestJS</td></tr>
+      <tr><td class="m k">Görüntü işleme</td><td class="k">Özel TS motoru + pngjs + jpeg-js</td><td class="m">7.0 / 0.4</td><td>Spektral indeksler, kutu bulanıklık, integral görüntü, Sobel, chamfer dönüşümü sıfırdan yazıldı → her adım denetlenebilir ve test edilebilir.</td><td class="m" style="color:var(--t2)">OpenCV, GDAL</td></tr>
+      <tr><td class="m k">Coğrafi veri</td><td class="k">Web Mercator (XYZ) kendi implementasyonu</td><td class="m">—</td><td>Tile → piksel → koordinat dönüşümü 60 satır; ağır GIS bağımlılığı gerekmiyor.</td><td class="m" style="color:var(--t2)">rasterio, Turf.js</td></tr>
+      <tr><td class="m k">Arayüz</td><td class="k">React 19 + Vite 6</td><td class="m">19 / 6.4</td><td>Bileşen bazlı paneller, HMR ile hızlı iterasyon, küçük üretim paketi (~136 KB gzip).</td><td class="m" style="color:var(--t2)">Vue, Svelte</td></tr>
+      <tr><td class="m k">Harita</td><td class="k">Leaflet 1.9</td><td class="m">1.9.4</td><td>Hafif, katman (imageOverlay) API'si raster analiz çıktısı için ideal; 3B motor gereksiz.</td><td class="m" style="color:var(--t2)">MapLibre GL, Cesium</td></tr>
+      <tr><td class="m k">Veri kaynağı</td><td class="k">Esri World Imagery · OSM · AWS Terrain Tiles</td><td class="m">—</td><td>Anahtar gerektirmeyen açık tile servisleri; DEM Terrarium kodlaması ile metre cinsinden yükseklik.</td><td class="m" style="color:var(--t2)">Sentinel-2, Copernicus DEM</td></tr>
+      <tr><td class="m k">Test / araç</td><td class="k">tsx + node:assert · Playwright (E2E)</td><td class="m">4.19 / 1.x</td><td>Ek test çatısı yok; sentetik arazi ile ağsız test, gerçek tarayıcı ile uçtan uca doğrulama.</td><td class="m" style="color:var(--t2)">Jest, Vitest, Cypress</td></tr>
+    </tbody>
+  </table>
+  <div class="g3" style="margin-top:12px">
+    <div class="panel" style="padding:9px 12px"><div class="panel-h" style="margin-bottom:4px"><span class="num">!</span>Neden ML değil?</div><div class="note">Etiketli veri yok; ayrıca komutan "bu hücre neden no-go" sorusuna yanıt ister. Deterministik model her kararı gerekçelendirilebilir kılıyor.</div></div>
+    <div class="panel" style="padding:9px 12px"><div class="panel-h" style="margin-bottom:4px"><span class="num">!</span>Neden native kütüphane yok?</div><div class="note">Kurulum kolaylığı ve taşınabilirlik. Tüm işlemler Float32Array üzerinde; 75 km² raster ~1.4 M hücre, JS için yeterince hızlı.</div></div>
+    <div class="panel" style="padding:9px 12px"><div class="panel-h" style="margin-bottom:4px"><span class="num">!</span>Neden tek repo?</div><div class="note">npm workspaces ile <span class="mono">server</span> + <span class="mono">web</span>. Ortak tipler kopyalanmıyor, tek komutla ikisi de ayağa kalkıyor.</div></div>
+  </div>
+  <div class="foot"><span><b>A1</b> · Kullanılan Teknolojiler</span><span>05 / 24</span></div>
+</section>
+
+<!-- 06 A2 COMPLETED -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm A2</span><span class="sep">/</span>Tamamlanan Görevler</div>
+  <h1 class="title">Tamamlanan görevler — çalışan uçtan uca hat</h1>
+  <div class="sub">Aşağıdaki tüm başlıklar geliştirme ortamında çalışır durumda; her biri bir demo adımıyla gösterilebilir.</div>
+  <div class="rule"></div>
+  <div class="g2" style="gap:14px">
+    <div class="panel">
+      <div class="panel-h"><span class="num">G1</span>Veri temini katmanı</div>
+      <div class="li"><span class="b">✓</span><span>Uydu tile indirme: 8 eşzamanlı, 3 deneme, disk + bellek önbelleği</span></div>
+      <div class="li"><span class="b">✓</span><span>DEM (Terrarium) kod çözme → metre cinsinden yükseklik</span></div>
+      <div class="li"><span class="b">✓</span><span>Mozaik birleştirme ve AOI'ye tam kırpma (jeoreferans sadece bbox ile)</span></div>
+      <div class="li" style="margin-bottom:0"><span class="b">✓</span><span>DEM'i görüntü ızgarasına bilineer yeniden örnekleme</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="num">G2</span>Arazi indeks motoru</div>
+      <div class="li"><span class="b">✓</span><span>Vejetasyon (excess-green + parlaklık ağırlığı)</span></div>
+      <div class="li"><span class="b">✓</span><span>Su: spektral + topografik çukur birleşimi, morfolojik açma</span></div>
+      <div class="li"><span class="b">✓</span><span>Doku, yapılaşma, çıplak zemin, kayalık, yumuşak zemin</span></div>
+      <div class="li" style="margin-bottom:0"><span class="b">✓</span><span>Chamfer mesafe: suya / karaya / sert zemine metre</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="num">G3</span>Hareketlilik modeli</div>
+      <div class="li"><span class="b">✓</span><span>7 araç profili (MBT, IFV, 8×8 APC, MRAP, LTV, 6×6, kurtarma)</span></div>
+      <div class="li"><span class="b">✓</span><span>6 kriterli skor + 4 sert eşik (eğim, su, taşıma, engel)</span></div>
+      <div class="li"><span class="b">✓</span><span>Aritmetik/harmonik karışım — tek kötü kriter ortalamada kaybolmuyor</span></div>
+      <div class="li" style="margin-bottom:0"><span class="b">✓</span><span>Konvoy darboğazı + 4 görev profili (denge/hız/gizlilik/ağır)</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="num">G4</span>Rota ve konuşlanma</div>
+      <div class="li"><span class="b">✓</span><span>A* (binary heap), eğim cezası, çok waypoint zincirleme</span></div>
+      <div class="li"><span class="b">✓</span><span>Rota metrikleri: mesafe, süre, yakıt, tırmanış/inme, su geçişi</span></div>
+      <div class="li"><span class="b">✓</span><span>Konuşlanma: alan skoru → tepe seçimi → kapasite + güven</span></div>
+      <div class="li" style="margin-bottom:0"><span class="b">✓</span><span>Nokta sorgulama: hücre bazlı tam okuma</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="num">G5</span>Arayüz</div>
+      <div class="li"><span class="b">✓</span><span>AOI çizimi (harita üzerinde sürükle) + 6 hazır bölge</span></div>
+      <div class="li"><span class="b">✓</span><span>8 tematik katman + opaklık + lejant + yer etiketleri</span></div>
+      <div class="li"><span class="b">✓</span><span>5 sekme: Hareketlilik · Arazi · Rota · Konuşlanma · İstihbarat</span></div>
+      <div class="li" style="margin-bottom:0"><span class="b">✓</span><span>GeoJSON ve metin rapor dışa aktarma</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="num">G6</span>Kalite</div>
+      <div class="li"><span class="b">✓</span><span>14 ağsız motor testi (sentetik arazi)</span></div>
+      <div class="li"><span class="b">✓</span><span>Tarayıcı E2E: analiz → rota → konuşlanma → dışa aktarma</span></div>
+      <div class="li"><span class="b">✓</span><span>Tip denetimi (server + web, strict)</span></div>
+      <div class="li" style="margin-bottom:0"><span class="b">✓</span><span>README + MODELS.md (tüm formüller ve varsayımlar)</span></div>
+    </div>
+  </div>
+  <div class="g4" style="margin-top:12px">
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Kod hacmi</div><div class="mono" style="font-size:13px;margin-top:2px">~3.400 <span style="font-size:8px;color:var(--t2)">satır TS</span></div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Motor modülü</div><div class="mono" style="font-size:13px;margin-top:2px">9 <span style="font-size:8px;color:var(--t2)">dosya</span></div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Arayüz bileşeni</div><div class="mono" style="font-size:13px;margin-top:2px">11 <span style="font-size:8px;color:var(--t2)">bileşen + 5 panel</span></div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Çalışan demo</div><div class="mono" style="font-size:13px;margin-top:2px;color:var(--grn)">EVET <span style="font-size:8px;color:var(--t2)">npm run dev</span></div></div>
+  </div>
+  <div class="foot"><span><b>A2</b> · Tamamlanan Görevler</span><span>06 / 24</span></div>
+</section>
+<!-- 07 A3 REMAINING -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm A3</span><span class="sep">/</span>Kalan Görevler</div>
+  <h1 class="title">Kalan görevler ve riskler</h1>
+  <div class="rule"></div>
+  <div class="g2" style="grid-template-columns:1.3fr .7fr;gap:16px">
+    <div class="panel">
+      <div class="panel-h"><span class="num">R</span>Yapılacaklar (öncelik sırasına göre)</div>
+      <table class="tbl">
+        <thead><tr><th style="width:30px">#</th><th>Görev</th><th style="width:96px">Çıktı</th><th style="width:66px">Hafta</th><th style="width:70px">Öncelik</th></tr></thead>
+        <tbody>
+          <tr><td class="m">R1</td><td class="k"><b>Model doğrulama ve kalibrasyon</b> — bilinen geçilebilirlik verisi / saha gözlemi ile skor eşiklerinin ayarlanması; doğruluk metriği üretimi</td><td class="m">doğruluk raporu</td><td class="m">W48–W50</td><td><span class="pill must">Kritik</span></td></tr>
+          <tr><td class="m">R2</td><td class="k">Kalıcı veritabanı — analiz, rota ve konuşlanma kayıtlarının PostgreSQL'e taşınması (şu an bellek içi, 3 saat TTL)</td><td class="m">ER → şema</td><td class="m">W49–W50</td><td><span class="pill must">Kritik</span></td></tr>
+          <tr><td class="m">R3</td><td class="k">Bulut maskesi ve gölge düzeltmesi; mevsimsel/temporal kompozit ile indeks kararlılığı</td><td class="m">maske katmanı</td><td class="m">W48–W49</td><td><span class="pill should">Yüksek</span></td></tr>
+          <tr><td class="m">R4</td><td class="k">Kullanıcı hesabı ve yetkilendirme (JWT) + analiz geçmişi ekranı</td><td class="m">auth modülü</td><td class="m">W50–W51</td><td><span class="pill should">Yüksek</span></td></tr>
+          <tr><td class="m">R5</td><td class="k">Docker Compose, CI hattı (tip denetimi + test), tile sağlayıcı yedekliliği</td><td class="m">deploy</td><td class="m">W50–W51</td><td><span class="pill should">Yüksek</span></td></tr>
+          <tr><td class="m">R6</td><td class="k">Köprü/geçit/menfez işaretleme (manuel çizim aracı) — modelin göremediği engeller</td><td class="m">elle düzenleme</td><td class="m">W51</td><td><span class="pill could">Orta</span></td></tr>
+          <tr><td class="m">R7</td><td class="k">Çoklu AOI karşılaştırma ve PDF saha kartı üretimi</td><td class="m">PDF çıktı</td><td class="m">W51–W52</td><td><span class="pill could">Düşük</span></td></tr>
+          <tr><td class="m">R8</td><td class="k">Performans: raster 1500 px sınırının Web Worker'a taşınması, istek kuyruğu</td><td class="m">ölçüm</td><td class="m">W52</td><td><span class="pill could">Düşük</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="panel" style="margin-bottom:10px">
+        <div class="panel-h"><span class="num">!</span>Risk tablosu</div>
+        <div class="kv"><span>Doğrulama verisi bulunamaması</span><span style="color:var(--red)">Yüksek</span></div>
+        <div class="note" style="margin:0 0 7px">Etki: skorlar göreli kalır. Önlem: uzman değerlendirmesi + literatür eşikleri ile karşılaştırma.</div>
+        <div class="kv"><span>Tile servisi kotası / kesintisi</span><span style="color:var(--amb)">Orta</span></div>
+        <div class="note" style="margin:0 0 7px">Etki: analiz başarısız. Önlem: disk önbelleği (mevcut) + ikinci sağlayıcı.</div>
+        <div class="kv"><span>Optik veri kalitesi (bulut/kış)</span><span style="color:var(--amb)">Orta</span></div>
+        <div class="note" style="margin:0 0 7px">Etki: indeksler bozulur. Önlem: R3 bulut maskesi, kullanıcı uyarısı.</div>
+        <div class="kv" style="border-bottom:none"><span>Kapsam kayması</span><span style="color:var(--grn)">Düşük</span></div>
+        <div class="note" style="margin:0">Kapsam dışı listesi danışmanla netleştirildi.</div>
+      </div>
+      <div class="panel" style="border-color:rgba(55,214,196,.28);background:rgba(55,214,196,.04)">
+        <div class="panel-h"><span class="num">→</span>Kabul kriteri</div>
+        <div class="note" style="color:var(--t1)">R1 ve R2 tamamlandığında sistem "prototip"ten "doğrulanmış karar destek aracı"na geçer. Diğer maddeler ürünleşme adımlarıdır.</div>
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:12px;padding:10px 13px">
+    <div class="panel-h" style="margin-bottom:6px"><span class="num">→</span>Yol haritası — üç teslim kapısı</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="flex:1;border:1px solid var(--line2);border-radius:4px;padding:7px 10px;background:var(--bg2)">
+        <div class="mono" style="font-size:8px;color:var(--t2);letter-spacing:.1em">W48 · ARA TESLİM</div>
+        <div style="font-size:10.5px;color:var(--t0);margin-top:3px">Bulut maskesi + doğrulama planı</div>
+      </div>
+      <span style="color:var(--accd);font-family:var(--mono);font-size:11px">→</span>
+      <div style="flex:1;border:1px solid var(--line2);border-radius:4px;padding:7px 10px;background:var(--bg2)">
+        <div class="mono" style="font-size:8px;color:var(--t2);letter-spacing:.1em">W50 · BETA</div>
+        <div style="font-size:10.5px;color:var(--t0);margin-top:3px">Kalıcı DB + kimlik doğrulama + Docker</div>
+      </div>
+      <span style="color:var(--accd);font-family:var(--mono);font-size:11px">→</span>
+      <div style="flex:1;border:1px solid var(--accd);border-radius:4px;padding:7px 10px;background:rgba(55,214,196,.07)">
+        <div class="mono" style="font-size:8px;color:var(--acc);letter-spacing:.1em">W52 · FİNAL</div>
+        <div style="font-size:10.5px;color:var(--t0);margin-top:3px">Doğruluk raporu + saha kartı PDF</div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span><b>A3</b> · Kalan Görevler</span><span>07 / 24</span></div>
+</section>
+
+<!-- 08 A4 GANTT -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm A4</span><span class="sep">/</span>Zaman Planı</div>
+  <h1 class="title">Güncellenmiş Gantt şeması</h1>
+  <div class="sub">5 Ekim – 20 Aralık 2026 · dolu çubuk = tamamlandı, çizgili çubuk = planlanan</div>
+  <div class="rule"></div>
+  <div id="gantt"></div>
+  <script>
+  (function(){
+    const tasks=[
+      ["Literatür + gereksinim analizi",0,11,1],
+      ["Veri kaynağı araştırması (uydu/DEM)",7,9,1],
+      ["Mimari ve teknoloji seçimi",14,7,1],
+      ["Görüntü işleme katmanları",21,11,1],
+      ["DEM türevleri ve arazi analizi",28,8,1],
+      ["Araç profilleri + geçilebilirlik",31,7,1],
+      ["A* rota planlama",35,5,1],
+      ["Konuşlanma alanı araması",37,4,1],
+      ["Web arayüzü (harita + paneller)",30,12,1],
+      ["Test ve uçtan uca doğrulama",39,7,1],
+      ["Rapor ve sunum hazırlığı",42,6,1],
+      ["Saha doğrulama / kalibrasyon",49,18,0],
+      ["Kalıcı DB + Docker / CI",56,11,0],
+      ["Final teslim",70,4,0]
+    ];
+    const TOTAL=76, TODAY=42;
+    const host=document.getElementById('gantt');
+    let h='<div style="display:grid;grid-template-columns:236px 1fr;gap:8px">';
+    h+='<div></div><div style="position:relative;height:16px;font-family:var(--mono);font-size:7.5px;color:var(--t2);letter-spacing:.08em">';
+    h+='<div style="position:absolute;left:0;width:35.5%;border-left:1px solid var(--line2);padding-left:4px">EKİM 2026</div>';
+    h+='<div style="position:absolute;left:35.5%;width:39.5%;border-left:1px solid var(--line2);padding-left:4px">KASIM 2026</div>';
+    h+='<div style="position:absolute;left:75%;right:0;border-left:1px solid var(--line2);padding-left:4px">ARALIK</div>';
+    h+='</div>';
+    h+='</div>';
+    // rows
+    h+='<div style="display:grid;grid-template-columns:236px 1fr;gap:0 8px;margin-top:2px">';
+    tasks.forEach(function(t){
+      const done=t[3]===1;
+      h+='<div style="font-size:9.5px;color:'+(done?'var(--t1)':'var(--t2)')+';padding:4px 0;border-top:1px solid rgba(30,48,56,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+t[0]+'</div>';
+      h+='<div style="position:relative;border-top:1px solid rgba(30,48,56,.6);height:24px">';
+      for(let i=0;i<=TOTAL;i+=7){ h+='<div style="position:absolute;top:0;bottom:0;left:'+(i/TOTAL*100)+'%;width:1px;background:rgba(30,48,56,.5)"></div>'; }
+      const left=t[1]/TOTAL*100, w=t[2]/TOTAL*100;
+      const bg=done?'linear-gradient(180deg,#37d6c4,#1d8a80)':'transparent';
+      const bd=done?'1px solid #37d6c4':'1px dashed #4a9fe0';
+      h+='<div style="position:absolute;top:7px;height:10px;left:'+left+'%;width:'+w+'%;background:'+bg+';border:'+bd+';border-radius:2px"></div>';
+      h+='</div>';
+    });
+    h+='</div>';
+    // bottom week axis
+    h+='<div style="display:grid;grid-template-columns:236px 1fr;gap:8px;margin-top:3px">';
+    h+='<div></div><div style="position:relative;height:12px;font-family:var(--mono);font-size:7px;color:var(--t2);letter-spacing:.06em">';
+    for(let i=0;i<TOTAL;i+=7){
+      h+='<div style="position:absolute;left:'+(i/TOTAL*100)+'%;transform:translateX(-50%)">W'+(41+Math.floor(i/7))+'</div>';
+    }
+    h+='</div></div>';
+    host.innerHTML=h;
+    // today marker overlay
+    const mark=document.createElement('div');
+    mark.style.cssText='position:absolute;top:0;bottom:0;left:'+(TODAY/TOTAL*100)+'%;width:1px;background:var(--amb);opacity:.75';
+    host.querySelectorAll('div[style*="position:relative;border-top"]').forEach(function(el){ 
+      const c=document.createElement('div');
+      c.style.cssText='position:absolute;top:0;bottom:0;left:'+(TODAY/TOTAL*100)+'%;width:1px;background:rgba(227,179,65,.55)';
+      el.appendChild(c);
+    });
+  })();
+  </script>
+  <div style="display:flex;gap:22px;margin-top:10px;font-family:var(--mono);font-size:8.5px;color:var(--t2);letter-spacing:.08em">
+    <span><span style="display:inline-block;width:18px;height:8px;background:linear-gradient(180deg,#37d6c4,#1d8a80);border-radius:2px;vertical-align:middle;margin-right:5px"></span>TAMAMLANDI (11 görev)</span>
+    <span><span style="display:inline-block;width:18px;height:8px;border:1px dashed #4a9fe0;border-radius:2px;vertical-align:middle;margin-right:5px"></span>PLANLANAN (3 görev)</span>
+    <span><span style="display:inline-block;width:1px;height:10px;background:var(--amb);vertical-align:middle;margin-right:5px"></span>BUGÜN · 16.11.2026</span>
+    <span style="margin-left:auto">KRİTİK YOL: R1 doğrulama → R2 kalıcı DB → final teslim</span>
+  </div>
+  <div class="foot"><span><b>A4</b> · Zaman Planı</span><span>08 / 24</span></div>
+</section>
+<!-- 09 A5 WORK LOG -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm A5</span><span class="sep">/</span>Çalışma Günlüğü</div>
+  <h1 class="title">Çalışma günlüğü — 19 oturum, 83 saat</h1>
+  <div class="sub">Tarih · görev · ayrılan süre. Süreler yalnızca fiili geliştirme/araştırma oturumlarını içerir.</div>
+  <div class="rule"></div>
+  <div class="g2" style="gap:16px">
+    <div class="panel" style="padding:10px 12px">
+      <table class="tbl dense">
+        <thead><tr><th style="width:56px">Tarih</th><th>Görev</th><th style="width:32px">Saat</th></tr></thead>
+        <tbody>
+          <tr><td class="m">06.10</td><td>Literatür taraması: askeri hareketlilik ve arazi trafikabilite modelleri</td><td class="m">4</td></tr>
+          <tr><td class="m">08.10</td><td>Gereksinim analizi taslağı, kullanıcı rolü ve kapsam belirleme</td><td class="m">3</td></tr>
+          <tr><td class="m">12.10</td><td>Uydu görüntü kaynakları (Esri/OSM) ve XYZ tile şeması incelemesi</td><td class="m">4</td></tr>
+          <tr><td class="m">14.10</td><td>DEM kaynakları (Terrarium/SRTM) ve yükseklik kod çözme</td><td class="m">3</td></tr>
+          <tr><td class="m">19.10</td><td>Mimari tasarım, API sözleşmesi ve veri modeli taslağı</td><td class="m">4</td></tr>
+          <tr><td class="m">21.10</td><td>Proje iskeleti: npm workspaces, TypeScript/Vite yapılandırması</td><td class="m">3</td></tr>
+          <tr><td class="m">26.10</td><td>Tile indirme, önbellekleme ve eşzamanlılık sınırı modülü</td><td class="m">5</td></tr>
+          <tr><td class="m">28.10</td><td>Mozaik birleştirme, AOI kırpma ve koordinat dönüşümleri</td><td class="m">4</td></tr>
+          <tr><td class="m">02.11</td><td>Vejetasyon ve su indeksleri; ilk görsel doğrulama</td><td class="m">6</td></tr>
+          <tr><td class="m">04.11</td><td>Doku, yapılaşma, çıplak zemin ve kayalık indeksleri</td><td class="m">4</td></tr>
+        </tbody>
+      </table>
+      <div class="note" style="margin-top:6px">Ara toplam (1–10): <b class="mono" style="color:var(--t0)">40 saat</b></div>
+    </div>
+    <div class="panel" style="padding:10px 12px">
+      <table class="tbl dense">
+        <thead><tr><th style="width:56px">Tarih</th><th>Görev</th><th style="width:32px">Saat</th></tr></thead>
+        <tbody>
+          <tr><td class="m">06.11</td><td>Su tespiti iyileştirme: topografik çukur terimi + morfolojik açma</td><td class="m">3</td></tr>
+          <tr><td class="m">09.11</td><td>Eğim/bakı, mikro-rölyef, hillshade ve çift ölçekli gradyan</td><td class="m">5</td></tr>
+          <tr><td class="m">11.11</td><td>Chamfer mesafe dönüşümü (su/kara/sert zemin)</td><td class="m">3</td></tr>
+          <tr><td class="m">12.11</td><td>Taşıma kapasitesi modeli + 6 kriterli skorlama ve sert eşikler</td><td class="m">6</td></tr>
+          <tr><td class="m">13.11</td><td>Konvoy darboğaz mantığı ve görev profilleri</td><td class="m">4</td></tr>
+          <tr><td class="m">14.11</td><td>A* rota çözücü, maliyet yüzeyi, rota metrikleri</td><td class="m">6</td></tr>
+          <tr><td class="m">15.11</td><td>Konuşlanma alanı araması ve sıralama</td><td class="m">4</td></tr>
+          <tr><td class="m">16.11</td><td>Arayüz: harita katmanları, 5 panel, dışa aktarma</td><td class="m">8</td></tr>
+          <tr><td class="m">16.11</td><td>14 birim testi, tarayıcı E2E, dokümantasyon (README/MODELS)</td><td class="m">4</td></tr>
+        </tbody>
+      </table>
+      <div class="note" style="margin-top:6px">Ara toplam (11–19): <b class="mono" style="color:var(--t0)">43 saat</b></div>
+    </div>
+  </div>
+  <div class="g4" style="margin-top:12px">
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Toplam</div><div class="big" style="font-size:18px;margin-top:3px">83 <span style="font-size:10px;color:var(--t2)">saat</span></div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">En yoğun gün</div><div class="big" style="font-size:18px;margin-top:3px">12 <span style="font-size:10px;color:var(--t2)">saat</span></div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Ortalama oturum</div><div class="big" style="font-size:18px;margin-top:3px">4.4 <span style="font-size:10px;color:var(--t2)">saat</span></div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Model / arayüz oranı</div><div class="big" style="font-size:18px;margin-top:3px">58 / 42 <span style="font-size:10px;color:var(--t2)">%</span></div></div>
+  </div>
+  <div class="note" style="margin-top:8px">Not: 16.11 tarihinde iki ayrı oturum yapılmıştır (arayüz 8 saat, test/doküman 4 saat). Toplam 12 saat, tek gün için üst sınırdır ve teslim haftası yoğunlaşmasını yansıtır.</div>
+  <div class="foot"><span><b>A5</b> · Çalışma Günlüğü</span><span>09 / 24</span></div>
+</section>
+
+<!-- 10 B1 ADVISOR -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm B1</span><span class="sep">/</span>Danışman Görüşmeleri</div>
+  <h1 class="title">Danışman görüşmeleri ve alınan kararlar</h1>
+  <div class="rule"></div>
+  <table class="tbl">
+    <thead><tr><th style="width:46px">#</th><th style="width:74px">Tarih</th><th style="width:200px">Görüşülen konu</th><th>Danışman geri bildirimi</th><th style="width:290px">Alınan karar / yapılan değişiklik</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="m">G1</td><td class="m">08.10.2026</td>
+        <td class="k">Proje kapsamı, hedef kullanıcı, veri kaynakları</td>
+        <td>Kapsam çok geniş; tek kullanıcı rolü ve açık kaynak veri ile sınırlandırılması, "karar destek" odağının korunması önerildi.</td>
+        <td>Çok kullanıcılı yetkilendirme ve tehdit modellemesi kapsam dışına alındı. Kapsam içi/dışı listesi yazıldı.</td>
+      </tr>
+      <tr>
+        <td class="m">G2</td><td class="m">22.10.2026</td>
+        <td class="k">Mimari ve teknoloji seçimi; ML kullanımı</td>
+        <td>Etiketli veri olmadığı için denetimli öğrenme riskli. Sonuçların açıklanabilir olması gerektiği vurgulandı.</td>
+        <td>Deterministik analitik model + MCDA yaklaşımı benimsendi. İstemci/sunucu ayrımı ve REST sözleşmesi netleştirildi.</td>
+      </tr>
+      <tr>
+        <td class="m">G3</td><td class="m">05.11.2026</td>
+        <td class="k">Arazi indeksleri, eşik değerleri, model doğruluğu</td>
+        <td>Eşiklerin ve katsayıların belgelenmesi, her model bileşeninin ayrı test edilebilir olması istendi.</td>
+        <td>Tüm sabitler <span class="mono">docs/MODELS.md</span>'ye taşındı; sentetik arazi ile 14 birim testi yazıldı.</td>
+      </tr>
+      <tr>
+        <td class="m">G4</td><td class="m">12.11.2026</td>
+        <td class="k">Arayüz akışı ve demo senaryosu</td>
+        <td>Rota ve konuşlanma ekranlarının sadeleştirilmesi; doğrulama planının sunumda açıkça belirtilmesi istendi.</td>
+        <td>5 sekmeli panel yapısına geçildi, katman lejantı eklendi. Doğrulama eksikliği kalan görevlerde R1 olarak tanımlandı.</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="g2" style="margin-top:14px;gap:14px">
+    <div class="panel">
+      <div class="panel-h"><span class="num">↺</span>Görüşmelerin projeye etkisi</div>
+      <div class="li"><span class="b">1</span><span>Kapsam %40 daraltıldı → teslim edilebilir tek bir dikey dilim (AOI → rota → konuşlanma) çıkarıldı.</span></div>
+      <div class="li"><span class="b">2</span><span>ML yerine açıklanabilir model → her skorun gerekçesi panelde gösterilebiliyor.</span></div>
+      <div class="li" style="margin-bottom:0"><span class="b">3</span><span>Belgeleme + test zorunluluğu → sabitler tek dosyada, testler ağsız çalışıyor.</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="num">→</span>Sonraki görüşme gündemi</div>
+      <div class="li"><span class="b">1</span><span>Doğrulama stratejisi: hangi veri kaynağı ile kalibrasyon yapılabilir?</span></div>
+      <div class="li"><span class="b">2</span><span>Kalıcı veritabanı şemasının onaylanması (ER diyagramı).</span></div>
+      <div class="li" style="margin-bottom:0"><span class="b">3</span><span>Final teslim kapsamı ve demo süresi planı.</span></div>
+    </div>
+  </div>
+  <div class="g3" style="margin-top:12px">
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Görüşme sıklığı</div><div class="mono" style="font-size:12px;margin-top:3px">2 haftada 1</div><div class="note" style="margin-top:2px">4 görüşme · ortalama 40 dk</div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Karara dönüşen geri bildirim</div><div class="mono" style="font-size:12px;margin-top:3px;color:var(--grn)">4 / 4</div><div class="note" style="margin-top:2px">Her görüşme somut bir tasarım değişikliği üretti</div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Açık kalan konu</div><div class="mono" style="font-size:12px;margin-top:3px;color:var(--amb)">1 — doğrulama verisi</div><div class="note" style="margin-top:2px">Hangi kaynakla kalibrasyon yapılacağı netleşmedi</div></div>
+  </div>
+  <div class="foot"><span><b>B1</b> · Danışman Görüşmeleri</span><span>10 / 24</span></div>
+</section>
+<!-- 11 B2 FR -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm B2</span><span class="sep">/</span>Gereksinim Analizi — İşlevsel</div>
+  <h1 class="title">İşlevsel gereksinimler (16)</h1>
+  <div class="sub">MoSCoW önceliklendirmesi · tek aktör: <b class="mono" style="color:var(--t1)">Analiz Subayı</b> · "Durum" sütunu bu sunum tarihindeki gerçekleşmeyi gösterir.</div>
+  <div class="rule"></div>
+  <div class="g2" style="gap:16px">
+    <div class="panel" style="padding:10px 12px">
+      <table class="tbl dense">
+        <thead><tr><th style="width:42px">ID</th><th>Gereksinim</th><th style="width:52px">Ön.</th><th style="width:56px">Durum</th></tr></thead>
+        <tbody>
+          <tr><td class="m">FR-01</td><td>Harita üzerinde sürükleyerek dikdörtgen AOI tanımlama ve hazır bölge seçme</td><td><span class="pill must">M</span></td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">FR-02</td><td>Seçilen AOI için uydu görüntüsü ve DEM'i otomatik temin etme / önbelleğe alma</td><td><span class="pill must">M</span></td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">FR-03</td><td>Araziden vejetasyon, su, doku, yapılaşma, yumuşak zemin, eğim katmanları türetme</td><td><span class="pill must">M</span></td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">FR-04</td><td>Bir veya birden çok araç profilini seçme (7 profil)</td><td><span class="pill must">M</span></td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">FR-05</td><td>Hücre bazlı 0–100 geçilebilirlik skoru ve GO / KISITLI / NO-GO sınıfı üretme</td><td><span class="pill must">M</span></td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">FR-06</td><td>Konvoy için en kısıtlayıcı aracı esas alan darboğaz hesabı ve baskın aracı raporlama</td><td><span class="pill should">S</span></td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">FR-07</td><td>Tematik katmanları harita üzerinde opaklık/lejant ile görüntüleme</td><td><span class="pill must">M</span></td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">FR-08</td><td>En fazla 8 ara nokta ile en düşük maliyetli rota çözme</td><td><span class="pill must">M</span></td><td><span class="pill ok">Tamam</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="panel" style="padding:10px 12px">
+      <table class="tbl dense">
+        <thead><tr><th style="width:42px">ID</th><th>Gereksinim</th><th style="width:52px">Ön.</th><th style="width:56px">Durum</th></tr></thead>
+        <tbody>
+          <tr><td class="m">FR-09</td><td>Rota metrikleri: mesafe, süre, yakıt, tırmanış/inme, su geçişi, kritik segment</td><td><span class="pill should">S</span></td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">FR-10</td><td>Konuşlanma alanı önerme, kapasite ve güven skoru ile sıralama</td><td><span class="pill should">S</span></td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">FR-11</td><td>Haritada seçilen nokta için katman ve araç bazlı detaylı okuma</td><td><span class="pill should">S</span></td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">FR-12</td><td>Sonuçları GeoJSON ve metin değerlendirme raporu olarak dışa aktarma</td><td><span class="pill could">C</span></td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">FR-13</td><td>Görev profili seçimi (denge / hız / gizlilik / ağır) ile ağırlıkları değiştirme</td><td><span class="pill could">C</span></td><td><span class="pill ok">Tamam</span></td></tr>
+          <tr><td class="m">FR-14</td><td>Analizlerin kalıcı saklanması ve geçmişten yeniden açılması</td><td><span class="pill could">C</span></td><td><span class="pill todo">Yok</span></td></tr>
+          <tr><td class="m">FR-15</td><td>Kullanıcı hesabı, oturum ve yetkilendirme</td><td><span class="pill should">S</span></td><td><span class="pill wip">Planlı</span></td></tr>
+          <tr><td class="m">FR-16</td><td>Modelin saha verisiyle doğrulanması ve eşiklerin kalibrasyonu</td><td><span class="pill must">M</span></td><td><span class="pill wip">Planlı</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="g3" style="margin-top:11px">
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Toplam</div><div style="font-family:var(--mono);font-size:12px;margin-top:3px">16 gereksinim</div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Gerçekleşen</div><div style="font-family:var(--mono);font-size:12px;margin-top:3px;color:var(--grn)">13 tamam · 2 planlı · 1 yok</div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Must-have kapsamı</div><div style="font-family:var(--mono);font-size:12px;margin-top:3px;color:var(--grn)">7/8 tamam (FR-16 planlı)</div></div>
+  </div>
+  <div class="panel" style="margin-top:11px;padding:9px 12px">
+    <div class="panel-h" style="margin-bottom:5px"><span class="num">⇢</span>Gereksinim → tasarım izlenebilirliği (örnek)</div>
+    <div style="display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:8px;color:var(--t1);flex-wrap:wrap">
+      <span style="border:1px solid var(--line2);border-radius:3px;padding:3px 7px">FR-05 skor üret</span><span style="color:var(--accd)">→</span>
+      <span style="border:1px solid var(--line2);border-radius:3px;padding:3px 7px">MobilityEngine.computeSuitability()</span><span style="color:var(--accd)">→</span>
+      <span style="border:1px solid var(--line2);border-radius:3px;padding:3px 7px">T-07 · T-08</span><span style="color:var(--accd)">→</span>
+      <span style="border:1px solid var(--accd);border-radius:3px;padding:3px 7px;background:rgba(55,214,196,.08);color:var(--acc)">Hareketlilik paneli</span>
+      <span style="margin-left:auto;color:var(--t2)">16/16 gereksinim için aynı zincir README'de izlenebilir</span>
+    </div>
+  </div>
+  <div class="foot"><span><b>B2</b> · Gereksinim Analizi — İşlevsel</span><span>11 / 24</span></div>
+</section>
+
+<!-- 12 B2 NFR -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm B2</span><span class="sep">/</span>Gereksinim Analizi — İşlevsel Olmayan</div>
+  <h1 class="title">İşlevsel olmayan gereksinimler ve kalite senaryoları</h1>
+  <div class="rule"></div>
+  <table class="tbl">
+    <thead><tr><th style="width:100px">Kategori</th><th style="width:330px">Gereksinim</th><th style="width:180px">Ölçüt</th><th>Doğrulama</th><th style="width:86px">Durum</th></tr></thead>
+    <tbody>
+      <tr><td class="m k">Performans</td><td>75 km² AOI'nin analizi uçtan uca 5 saniyenin altında tamamlanmalı</td><td class="m">≤ 5000 ms</td><td>Gerçek ölçüm: 1.361–3.344 ms (tile önbelleği sıcak/soğuk)</td><td><span class="pill ok">Karşılandı</span></td></tr>
+      <tr><td class="m k">Ölçeklenebilirlik</td><td>Raster 1500 px kenar sınırını aşmamalı; AOI 120 km'den büyükse reddedilmeli</td><td class="m">≤ 1500 px / 120 km</td><td>Zod + bbox span kontrolü; 40°×40° istek 400 döndü</td><td><span class="pill ok">Karşılandı</span></td></tr>
+      <tr><td class="m k">Yeniden üretilebilirlik</td><td>Aynı girdi + aynı parametre → birebir aynı skor alanı</td><td class="m">deterministik</td><td>Rastgelelik yok; analiz kimliği girdilerin SHA-1 özeti</td><td><span class="pill ok">Karşılandı</span></td></tr>
+      <tr><td class="m k">Açıklanabilirlik</td><td>Her hücre için baskın kısıt ve 6 bileşen skoru görülebilmeli</td><td class="m">tüm bileşenler</td><td>Nokta sorgulama + kısıt dağılımı paneli</td><td><span class="pill ok">Karşılandı</span></td></tr>
+      <tr><td class="m k">Kullanılabilirlik</td><td>Yeni kullanıcı tek ekranda AOI → analiz → rota akışını tamamlayabilmeli</td><td class="m">≤ 4 adım</td><td>AOI seç · araç seç · analiz · rota (demo)</td><td><span class="pill ok">Karşılandı</span></td></tr>
+      <tr><td class="m k">Taşınabilirlik</td><td>Native derleme gerektirmemeli; Linux/macOS/Windows'ta aynı komutla çalışmalı</td><td class="m">saf JS bağımlılık</td><td>Tüm bağımlılıklar saf JS; Node 20+ yeterli</td><td><span class="pill ok">Karşılandı</span></td></tr>
+      <tr><td class="m k">Dayanıklılık</td><td>Tile sağlayıcı hatasında 3 kez yeniden denemeli, disk önbelleğini kullanmalı</td><td class="m">3 retry + cache</td><td>Önbellek ikinci çalıştırmada ~2.5× hızlanma sağlıyor</td><td><span class="pill ok">Karşılandı</span></td></tr>
+      <tr><td class="m k">Sürdürülebilirlik</td><td>Sunucu ve istemci strict TypeScript; motor için ağsız test seti</td><td class="m">0 tip hatası</td><td><span class="mono">tsc --noEmit</span> her iki workspace'te temiz · 14 test</td><td><span class="pill ok">Karşılandı</span></td></tr>
+      <tr><td class="m k">Güvenlik</td><td>Girdi doğrulama; analiz kimliği ile erişim; oturum yönetimi</td><td class="m">şema + TTL</td><td>Zod şemaları var; kimlik doğrulama <b>yok</b></td><td><span class="pill wip">Kısmi</span></td></tr>
+      <tr><td class="m k">Bakım / analiz</td><td>Analizler 3 saat TTL ile bellekte; 12 oturum sınırı</td><td class="m">TTL 3 h</td><td>Sunucu yeniden başlarsa kayıtlar kaybolur</td><td><span class="pill wip">Kısmi</span></td></tr>
+    </tbody>
+  </table>
+  <div class="g2" style="margin-top:12px;gap:14px">
+    <div class="panel">
+      <div class="panel-h"><span class="num">Q</span>Kalite senaryosu — performans</div>
+      <div class="note" style="color:var(--t1)">Kaynak: analiz subayı, 1600×950 ekran · Uyaran: 8×9 km AOI seçip "Analizi çalıştır" · Yanıt: <span class="mono" style="color:var(--acc)">3.3 s</span> içinde 933×1083 raster, 6 katman, 5 konuşlanma alanı · Ölçüt: 5 s.</div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="num">Q</span>Kalite senaryosu — güvenilirlik</div>
+      <div class="note" style="color:var(--t1)">Uyaran: aynı AOI'nin ikinci kez analizi (tile önbelleği sıcak) · Yanıt: <span class="mono" style="color:var(--acc)">1.4 s</span>, ağ isteği yok · Ölçüt: ilk çalıştırmadan hızlı ve birebir aynı skor.</div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:10px;padding:9px 12px;border-color:rgba(226,85,85,.24);background:rgba(226,85,85,.04)">
+    <div class="panel-h" style="margin-bottom:5px;color:#ff9b9b"><span class="num" style="color:#ff9b9b">×</span>Karşılanmayan iki gereksinim — bilinçli olarak ertelendi</div>
+    <div class="note" style="color:var(--t1)">Güvenlik ve kalıcılık, teslim edilebilir dikey dilim (AOI → analiz → rota → konuşlanma) tamamlandıktan sonra ele alınacak. Prototip tek kullanıcı ve tek oturum varsayımıyla çalışır; analizler sunucu yeniden başladığında kaybolur. Bu bir eksiklik değil, <b>önceliklendirme kararıdır</b>: işlevsel kapsam (13/16) ve açıklanabilirlik önce tamamlandı.</div>
+  </div>
+  <div class="foot"><span><b>B2</b> · Gereksinim Analizi — NFR</span><span>12 / 24</span></div>
+</section>
+<!-- 13 C1 PROCESS -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm C1</span><span class="sep">/</span>Yazılım Tasarımı — Süreç</div>
+  <h1 class="title">Geliştirme süreci: üç iterasyonlu artımlı model</h1>
+  <div class="rule"></div>
+  <div class="g2" style="grid-template-columns:.95fr 1.05fr;gap:18px">
+    <div>
+      <div class="panel" style="margin-bottom:12px">
+        <div class="panel-h"><span class="num">1</span>Neden bu süreç?</div>
+        <div class="li"><span class="b">▸</span><span><b>Şelale uygun değil:</b> doğru eşikler ve ağırlıklar ancak çıktı görüldükten sonra ayarlanabiliyor; gereksinimler baştan kesinleştirilemez.</span></div>
+        <div class="li"><span class="b">▸</span><span><b>Tam Scrum uygun değil:</b> tek geliştirici, sabit sprint ritmi ve günlük toplantı maliyeti gereksiz; araştırma niteliğinde keşif adımları var.</span></div>
+        <div class="li"><span class="b">▸</span><span><b>Seçilen:</b> her iterasyon sonunda <b>çalışır demo</b> üreten artımlı model + haftalık danışman kontrolü (4 görüşme).</span></div>
+        <div class="li" style="margin-bottom:0"><span class="b">▸</span><span>Doğrulama her iterasyonda: tip denetimi + testler + tarayıcıda gerçek AOI ile gözle kontrol.</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><span class="num">2</span>Pratikler</div>
+        <div class="g2" style="gap:8px">
+          <div class="note" style="color:var(--t1)">· Trunk-based, küçük commit'ler<br/>· Tek komutla çalışan ortam<br/>· Sabitler tek dosyada<br/>· Testler ağsız (sentetik arazi)</div>
+          <div class="note" style="color:var(--t1)">· Kod incelemesi: danışman demo<br/>· Doküman kodla birlikte<br/>· Ölçüm: süre + konsol hatası<br/>· Geri alınabilir katmanlar</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel" style="padding:14px 16px">
+      <div class="panel-h"><span class="num">3</span>İterasyonlar</div>
+      <div style="display:flex;flex-direction:column;gap:9px;margin-top:4px">
+        <div style="border:1px solid var(--line2);border-left:2px solid var(--acc);border-radius:4px;padding:9px 11px;background:var(--bg2)">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="mono" style="font-size:9.5px;color:var(--acc)">İTERASYON 1 · W41–W44</span>
+            <span class="pill ok">Tamam</span>
+          </div>
+          <div style="font-size:10px;color:var(--t1);margin-top:4px">Veri hattı + ilk indeksler. Çıktı: AOI'ye kırpılmış görüntü ve DEM üzerinde vejetasyon/su maskesi.</div>
+          <div class="note" style="margin-top:3px">Öğrenilen: tile birleştirme ve jeoreferans bbox ile çözülebiliyor; DEM çözünürlüğü eğim için yetersiz, yumuşatma şart.</div>
+        </div>
+        <div style="border:1px solid var(--line2);border-left:2px solid var(--acc);border-radius:4px;padding:9px 11px;background:var(--bg2)">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="mono" style="font-size:9.5px;color:var(--acc)">İTERASYON 2 · W45–W47</span>
+            <span class="pill ok">Tamam</span>
+          </div>
+          <div style="font-size:10px;color:var(--t1);margin-top:4px">Geçilebilirlik modeli, konvoy mantığı, A* ve konuşlanma araması. Çıktı: skor haritası + rota + alan listesi.</div>
+          <div class="note" style="margin-top:3px">Öğrenilen: taşıma kapasitesi modeli fazla katıydı (%94 no-go) → üstel eğri yeniden kalibre edildi.</div>
+        </div>
+        <div style="border:1px dashed var(--line2);border-left:2px solid var(--blu);border-radius:4px;padding:9px 11px">
+          <div style="display:flex;justify-content:space-between;align-items:baseline">
+            <span class="mono" style="font-size:9.5px;color:#7cbcdf">İTERASYON 3 · W47–W49</span>
+            <span class="pill wip">Sürüyor</span>
+          </div>
+          <div style="font-size:10px;color:var(--t1);margin-top:4px">Arayüz cilası, dışa aktarma, doğrulama ve kalıcılık. Çıktı: teslim edilebilir sürüm + doğruluk raporu.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:12px;padding:10px 12px">
+    <div class="panel-h"><span class="num">4</span>Her iterasyonun somut çıktısı (demo ile kanıtlanabilir)</div>
+    <table class="tbl dense" style="margin-top:2px">
+      <thead><tr><th style="width:120px">İterasyon</th><th style="width:300px">Teslim edilen yazılım parçası</th><th style="width:210px">Doğrulama yöntemi</th><th>Sonuç</th></tr></thead>
+      <tbody>
+        <tr><td class="m k">1 · W41–W44</td><td><span class="mono">tiles.ts</span> · <span class="mono">analysis.ts</span> (vejetasyon/su)</td><td>Görsel göz kontrolü + 4 birim testi</td><td class="k">AOI'ye kırpılmış görüntü, doğru su maskesi</td></tr>
+        <tr><td class="m k">2 · W45–W47</td><td><span class="mono">mobility.ts</span> · <span class="mono">overlay.ts</span> · <span class="mono">vehicles.ts</span></td><td>8 birim testi + rota/alansınır testleri</td><td class="k">Skor haritası, A* rota, 5 konuşlanma alanı</td></tr>
+        <tr><td class="m k">3 · W47–W49</td><td><span class="mono">App.tsx</span> · 5 panel · <span class="mono">export.ts</span></td><td>3 E2E tarayıcı testi + tip denetimi</td><td class="k">Teslim edilebilir arayüz, GeoJSON çıktısı</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span><b>C1</b> · Geliştirme Süreci</span><span>13 / 24</span></div>
+</section>
+
+<!-- 14 C1 ARCHITECTURE -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm C1</span><span class="sep">/</span>Yazılım Tasarımı — Mimari</div>
+  <h1 class="title">Katmanlı mimari ve veri akışı</h1>
+  <div class="sub">İstemci-sunucu ayrımı · tek yönlü veri akışı · motor tamamen durumsuz (girdi → çıktı), oturum yalnızca önbellek.</div>
+  <div class="rule"></div>
+  <div style="display:grid;grid-template-columns:1fr 26px 1fr 26px 1.15fr 26px .9fr;gap:0;align-items:stretch">
+    <div class="panel" style="padding:11px">
+      <div class="panel-h"><span class="num">①</span>İstemci · React 19</div>
+      <div class="note" style="line-height:1.7;color:var(--t1)">
+        <b style="color:var(--t0)">MapView.tsx</b> — Leaflet, AOI çizimi, imageOverlay<br/>
+        <b style="color:var(--t0)">*Panel.tsx</b> — 5 sekme<br/>
+        <b style="color:var(--t0)">api.ts</b> — tipli fetch sarmalayıcı<br/>
+        <b style="color:var(--t0)">export.ts</b> — GeoJSON / rapor
+      </div>
+    </div>
+    <div style="display:grid;place-items:center;color:var(--accd);font-family:var(--mono);font-size:13px">→</div>
+    <div class="panel" style="padding:11px">
+      <div class="panel-h"><span class="num">②</span>API · Express + Zod</div>
+      <div class="note" style="line-height:1.7;color:var(--t1)">
+        <b style="color:var(--t0)">POST /analyze</b> — analiz<br/>
+        <b style="color:var(--t0)">POST /route</b> — rota<br/>
+        <b style="color:var(--t0)">POST /zones</b> — konuşlanma<br/>
+        <b style="color:var(--t0)">POST /point</b> — nokta okuma<br/>
+        <b style="color:var(--t0)">GET /layer/:id/*.png</b> — raster katman
+      </div>
+      <div class="note" style="margin-top:5px;color:var(--t2)">sessions.ts — 3 h TTL, 12 oturum</div>
+    </div>
+    <div style="display:grid;place-items:center;color:var(--accd);font-family:var(--mono);font-size:13px">→</div>
+    <div class="panel" style="padding:11px;border-color:rgba(55,214,196,.32);background:rgba(55,214,196,.035)">
+      <div class="panel-h" style="color:var(--acc)"><span class="num">③</span>Analiz motoru · saf TS</div>
+      <div class="note" style="line-height:1.7;color:var(--t1)">
+        <b style="color:var(--t0)">tiles.ts</b> — indirme, önbellek, mozaik, DEM<br/>
+        <b style="color:var(--t0)">analysis.ts</b> — indeksler, eğim, mesafe<br/>
+        <b style="color:var(--t0)">mobility.ts</b> — skor, A*, alan araması<br/>
+        <b style="color:var(--t0)">overlay.ts</b> — renk rampası, PNG<br/>
+        <b style="color:var(--t0)">vehicles.ts</b> — araç profilleri
+      </div>
+      <div class="note" style="margin-top:5px;color:var(--acc)">Durumsuz: girdi → çıktı, yan etki yok</div>
+    </div>
+    <div style="display:grid;place-items:center;color:var(--accd);font-family:var(--mono);font-size:13px">→</div>
+    <div class="panel" style="padding:11px">
+      <div class="panel-h"><span class="num">④</span>Dış servisler</div>
+      <div class="note" style="line-height:1.7;color:var(--t1)">
+        Esri World Imagery<br/>
+        OpenStreetMap (alternatif)<br/>
+        AWS Terrain Tiles (DEM)<br/>
+        <span style="color:var(--t2)">— anahtar gerektirmez</span>
+      </div>
+      <div class="note" style="margin-top:5px;color:var(--t2)">8 eşzamanlı · 3 retry · disk önbelleği</div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:14px;padding:11px 14px">
+    <div class="panel-h"><span class="num">⇢</span>Veri akışı (tek yön)</div>
+    <div style="display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:9px;color:var(--t1);flex-wrap:wrap">
+      <span style="border:1px solid var(--line2);border-radius:3px;padding:3px 8px">bbox + araçlar</span><span style="color:var(--accd)">→</span>
+      <span style="border:1px solid var(--line2);border-radius:3px;padding:3px 8px">RGB mozaik + DEM</span><span style="color:var(--accd)">→</span>
+      <span style="border:1px solid var(--line2);border-radius:3px;padding:3px 8px">6 indeks + eğim + mesafe</span><span style="color:var(--accd)">→</span>
+      <span style="border:1px solid var(--accd);border-radius:3px;padding:3px 8px;background:rgba(55,214,196,.08);color:var(--acc)">skor alanı (0–100)</span><span style="color:var(--accd)">→</span>
+      <span style="border:1px solid var(--line2);border-radius:3px;padding:3px 8px">A* rota / alan listesi</span><span style="color:var(--accd)">→</span>
+      <span style="border:1px solid var(--line2);border-radius:3px;padding:3px 8px">PNG overlay + JSON</span>
+    </div>
+  </div>
+  <div class="g3" style="margin-top:12px">
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Karar: neden ayrı motor?</div><div class="note" style="margin-top:3px">Motor HTTP'den bağımsız → ağ olmadan test edilebiliyor, ileride CLI veya toplu iş olarak çalıştırılabilir.</div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Karar: neden PNG overlay?</div><div class="note" style="margin-top:3px">Raster katmanı tarayıcıda yeniden hesaplamak yerine sunucuda bir kez renklendirip göndermek ~30× daha hafif.</div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Karar: neden bellek içi oturum?</div><div class="note" style="margin-top:3px">Raster çıktısı büyük; prototipte kalıcılık maliyeti faydasını aşıyor. R2 ile PostgreSQL'e taşınacak.</div></div>
+  </div>
+  <div class="g3" style="margin-top:12px">
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Eşzamanlılık</div><div class="note" style="margin-top:2px">Tile indirme 8 paralel · motor tek iş parçacığı (Float32Array döngüleri). Raster sınırı bu yüzden 1500 px.</div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Hata yönetimi</div><div class="note" style="margin-top:2px">API 400/404/422 ayrımı · tile hatasında NaN doldurma · kullanıcıya toast ile tek satır mesaj.</div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Güvenlik sınırı</div><div class="note" style="margin-top:2px">Zod şema doğrulaması + bbox alan sınırı var; kimlik doğrulama yok (planlı R4).</div></div>
+  </div>
+  <div class="foot"><span><b>C1</b> · Mimari</span><span>14 / 24</span></div>
+</section>
+<!-- 15 C1 USE CASE -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm C1</span><span class="sep">/</span>UML — Kullanım Senaryosu Diyagramı</div>
+  <h1 class="title">Kullanım senaryoları</h1>
+  <div class="sub">Tek insan aktör (Analiz Subayı) · iki dış sistem aktörü · «include» ile veri temini zorunlu alt senaryo.</div>
+  <div class="rule"></div>
+  <svg width="1172" height="500" viewBox="0 0 1172 500" style="display:block">
+    <defs>
+      <marker id="ucArrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L7,3 L0,6 z" fill="#6d8489"/>
+      </marker>
+      <marker id="ucArrowA" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L7,3 L0,6 z" fill="#37d6c4"/>
+      </marker>
+    </defs>
+    <rect x="286" y="4" width="612" height="492" rx="10" fill="rgba(16,26,34,.55)" stroke="#2b4451" stroke-width="1" stroke-dasharray="6 5"/>
+    <text x="302" y="24" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="2" fill="#6d8489">GEOPATH SİSTEMİ</text>
+
+    <!-- actor: operator -->
+    <g stroke="#37d6c4" stroke-width="1.4" fill="none">
+      <circle cx="140" cy="212" r="10"/>
+      <line x1="140" y1="222" x2="140" y2="256"/>
+      <line x1="118" y1="236" x2="162" y2="236"/>
+      <line x1="140" y1="256" x2="127" y2="280"/>
+      <line x1="140" y1="256" x2="153" y2="280"/>
+    </g>
+    <text x="140" y="298" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#e8f1f2">Analiz Subayı</text>
+    <text x="140" y="311" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" fill="#6d8489">(tek insan aktör)</text>
+
+    <!-- use cases: left column -->
+    <g font-family="Inter, sans-serif" font-size="9.5" fill="#dfeaea" text-anchor="middle">
+      <g stroke="#2b4451" stroke-width="1" fill="rgba(11,18,24,.95)">
+        <ellipse cx="430" cy="58" rx="96" ry="21"/>
+        <ellipse cx="430" cy="122" rx="96" ry="21"/>
+        <ellipse cx="430" cy="186" rx="96" ry="21"/>
+      </g>
+      <text x="430" y="61">AOI Tanımla</text>
+      <text x="430" y="125">Araç Profili Seç</text>
+      <text x="430" y="189">Görev Profili Ayarla</text>
+      <g stroke="#37d6c4" stroke-width="1.1" fill="rgba(55,214,196,.07)">
+        <ellipse cx="430" cy="262" rx="104" ry="22"/>
+        <ellipse cx="430" cy="326" rx="104" ry="22"/>
+        <ellipse cx="430" cy="390" rx="96" ry="21"/>
+        <ellipse cx="430" cy="456" rx="96" ry="21"/>
+      </g>
+      <text x="430" y="265" style="fill:#e8f1f2">Arazi Analizi Çalıştır</text>
+      <text x="430" y="329" style="fill:#e8f1f2">Uygunluk Katmanı Gör</text>
+      <text x="430" y="393" style="fill:#e8f1f2">Rota Planla</text>
+      <text x="430" y="459" style="fill:#e8f1f2">Dışa Aktar</text>
+    </g>
+
+    <!-- use cases: right column -->
+    <g font-family="Inter, sans-serif" font-size="9.5" fill="#dfeaea" text-anchor="middle">
+      <g stroke="#2b4451" stroke-width="1" fill="rgba(11,18,24,.95)">
+        <ellipse cx="742" cy="92" rx="98" ry="21"/>
+        <ellipse cx="742" cy="186" rx="104" ry="21"/>
+        <ellipse cx="742" cy="280" rx="96" ry="21"/>
+        <ellipse cx="742" cy="392" rx="96" ry="21"/>
+      </g>
+      <text x="742" y="95">Katman / Ayar Değiştir</text>
+      <text x="742" y="189">Konuşlanma Alanı Ara</text>
+      <text x="742" y="283">Nokta Analizi Yap</text>
+      <text x="742" y="395">Veri Temini</text>
+    </g>
+
+    <!-- actor to use cases -->
+    <g stroke="#1d8a80" stroke-width=".9" fill="none">
+      <line x1="160" y1="228" x2="334" y2="58"/>
+      <line x1="160" y1="230" x2="334" y2="122"/>
+      <line x1="160" y1="234" x2="334" y2="186"/>
+      <line x1="160" y1="240" x2="326" y2="262"/>
+      <line x1="160" y1="246" x2="326" y2="326"/>
+      <line x1="162" y1="252" x2="334" y2="390"/>
+      <line x1="162" y1="258" x2="334" y2="456"/>
+    </g>
+
+    <!-- include -->
+    <path d="M470,284 C 540,320 600,340 646,366" fill="none" stroke="#e3b341" stroke-width="1" stroke-dasharray="5 4" marker-end="url(#ucArrow)"/>
+    <text x="545" y="330" font-family="JetBrains Mono, monospace" font-size="8" fill="#e3b341">«include»</text>
+
+    <!-- external actor -->
+    <g stroke="#4a9fe0" stroke-width="1.4" fill="none">
+      <circle cx="1046" cy="342" r="10"/>
+      <line x1="1046" y1="352" x2="1046" y2="386"/>
+      <line x1="1024" y1="366" x2="1068" y2="366"/>
+      <line x1="1046" y1="386" x2="1033" y2="410"/>
+      <line x1="1046" y1="386" x2="1059" y2="410"/>
+    </g>
+    <text x="1046" y="428" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#7cbcdf">Uydu / DEM Sunucuları</text>
+    <text x="1046" y="441" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#6d8489">(Esri · OSM · AWS)</text>
+    <line x1="1024" y1="374" x2="838" y2="392" stroke="#2e6a96" stroke-width=".9" fill="none"/>
+
+    <!-- legend -->
+    <g font-family="JetBrains Mono, monospace" font-size="7.5" fill="#6d8489">
+      <text x="20" y="470">— aktör etkileşimi</text>
+      <text x="20" y="482">- - «include» zorunlu alt senaryo</text>
+      <text x="1000" y="470">bire bir aktör: 1</text>
+    </g>
+  </svg>
+  <div class="g3" style="margin-top:2px">
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Senaryo sayısı</div><div style="font-family:var(--mono);font-size:11px;margin-top:3px">11 kullanım senaryosu · 1 «include»</div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Aktörler</div><div style="font-family:var(--mono);font-size:11px;margin-top:3px">1 insan + 2 dış sistem</div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Kullanıcı hedefi</div><div class="note" style="margin-top:2px">Analiz → güzergâh → konuşlanma zinciri tek oturumda</div></div>
+  </div>
+  <div class="foot"><span><b>C1</b> · UML Kullanım Senaryosu</span><span>15 / 24</span></div>
+</section>
+<!-- 16 C1 CLASS -->
+<section class="slide">
+  <style>
+    .uml{position:relative;height:500px;margin-top:2px}
+    .cls{position:absolute;width:320px;background:#0b1218;border:1px solid #2b4451;border-radius:3px;overflow:hidden}
+    .cls .ch{padding:4px 7px;background:#16232d;border-bottom:1px solid #2b4451;font-family:var(--mono);font-size:9px;font-weight:600;text-align:center;color:#e8f1f2;letter-spacing:.03em}
+    .cls .ca{padding:4px 7px;font-family:var(--mono);font-size:7.6px;line-height:1.5;color:#a7bdc2;white-space:nowrap}
+    .cls .cm{padding:3px 7px;border-top:1px solid #1e3038;font-family:var(--mono);font-size:7.4px;line-height:1.45;color:#6d8489;white-space:nowrap}
+    .cls.eng{border-color:#37d6c4;background:rgba(55,214,196,.05)}
+    .cls.eng .ch{background:rgba(55,214,196,.14);color:#37d6c4}
+    .mp{font-family:var(--mono);font-size:7px;fill:#8aa3a8}
+  </style>
+  <div class="kicker"><span class="minor">Bölüm C1</span><span class="sep">/</span>UML — Sınıf Diyagramı</div>
+  <h1 class="title">Sınıf diyagramı — alan modeli ve motor</h1>
+  <div class="sub">Yeşil çerçeve = motor sınıfı (durumsuz) · kenar etiketleri ilişki türü ve çokluğu gösterir.</div>
+  <div class="rule"></div>
+  <div class="uml">
+    <svg width="1172" height="500" style="position:absolute;inset:0;pointer-events:none">
+      <defs>
+        <marker id="clA" markerWidth="7" markerHeight="7" refX="6" refY="2.5" orient="auto"><path d="M0,0 L6,2.5 L0,5 z" fill="#5b7a82"/></marker>
+      </defs>
+      <g stroke="#5b7a82" stroke-width=".9" fill="none">
+        <line x1="180" y1="128" x2="180" y2="113" marker-end="url(#clA)"/>
+        <line x1="335" y1="128" x2="455" y2="113" marker-end="url(#clA)"/>
+        <path d="M600,240 L600,248 L180,248 L180,257" marker-end="url(#clA)"/>
+        <line x1="470" y1="128" x2="500" y2="113" stroke-dasharray="4 3" marker-end="url(#clA)"/>
+        <line x1="960" y1="128" x2="960" y2="113" marker-end="url(#clA)"/>
+        <path d="M800,215 L770,215 L770,244 L610,244 L610,257" marker-end="url(#clA)"/>
+        <line x1="1040" y1="240" x2="1040" y2="257" marker-end="url(#clA)"/>
+        <path d="M1120,230 L1150,230 L1150,440 L1121,440" marker-end="url(#clA)"/>
+        <line x1="800" y1="440" x2="731" y2="440" marker-end="url(#clA)"/>
+        <line x1="800" y1="312" x2="731" y2="312" marker-end="url(#clA)"/>
+      </g>
+      <g class="mp">
+        <text x="186" y="122">«create»</text>
+        <text x="360" y="124">«create»</text>
+        <text x="250" y="244">«build» 1</text>
+        <text x="440" y="124">«uses»</text>
+        <text x="966" y="122">1..*</text>
+        <text x="640" y="240">«create» 1</text>
+        <text x="1046" y="252">«create»</text>
+        <text x="1090" y="434">«create»</text>
+        <text x="736" y="436">1..*</text>
+        <text x="740" y="308">1</text>
+      </g>
+      <g class="mp" fill="#6d8489">
+        <text x="20" y="492">Not: DeploymentZone ve RouteResult, MobilityEngine tarafından üretilir; AnalysisRecord tüm çıktıları toplar (bellekte, 3 saat TTL).</text>
+      </g>
+    </svg>
+
+    <div class="cls" style="left:20px;top:0"><div class="ch">ImageryMosaic</div>
+      <div class="ca">+ w, h: number<br/>+ bounds: BBox<br/>+ zoom: number<br/>+ resolutionM: number<br/>+ rgb: Uint8Array<br/>+ tileCount: number</div></div>
+    <div class="cls" style="left:410px;top:0"><div class="ch">DemMosaic</div>
+      <div class="ca">+ w, h: number<br/>+ bounds: BBox<br/>+ zoom: number<br/>+ resolutionM: number<br/>+ elevation: Float32Array<br/>+ tileCount: number</div></div>
+    <div class="cls" style="left:800px;top:0"><div class="ch">VehicleProfile</div>
+      <div class="ca">+ id, shortName: string<br/>+ traction: tracked | wheeled<br/>+ combatWeightT, payloadT: number<br/>+ groundPressureKpa: number<br/>+ maxGradePct, wadingDepthM: number<br/>+ tolerances: Tolerances</div></div>
+
+    <div class="cls eng" style="left:20px;top:128px"><div class="ch">TileService</div>
+      <div class="ca">+ fetchImagery(bbox, opts)<br/>+ fetchDem(bbox, opts)<br/>− cachedFetch(url): Buffer<br/>− mapLimit(items, n, fn)</div>
+      <div class="cm">disk cache · 8× eşzamanlı · 3 retry</div></div>
+    <div class="cls eng" style="left:410px;top:128px"><div class="ch">TerrainAnalyzer</div>
+      <div class="ca">+ buildTerrainLayers(img, dem, opts)</div>
+      <div class="cm">− excessGreen() · waterIndex()<br/>− localStats() · chamferDistance()<br/>− slopeFrom() · classify()</div></div>
+    <div class="cls eng" style="left:800px;top:128px"><div class="ch">MobilityEngine</div>
+      <div class="ca">+ computeSuitability(layers, vehicles, opts)<br/>+ findRoute(layers, suit, vehicle, opts)<br/>+ findDeploymentZones(layers, suit, ...)<br/>+ effectiveSpeed(vehicle, score, slope)</div>
+      <div class="cm">− astar() · describeZone() · summarize()</div></div>
+
+    <div class="cls" style="left:20px;top:256px"><div class="ch">TerrainLayers</div>
+      <div class="ca">+ w, h, bounds, resolutionM<br/>+ elevation, slopeDeg, aspectDeg[]<br/>+ vegetation, water, roughness[]<br/>+ soilSoftness, builtup, rockiness[]<br/>+ distToWaterM, distToLandM, distToHardM[]<br/>+ classes, stats, classShares</div></div>
+    <div class="cls" style="left:410px;top:256px"><div class="ch">SuitabilityResult</div>
+      <div class="ca">+ score: Uint8Array (0–100)<br/>+ mobilityClass: Uint8Array (0|1|2)<br/>+ components: Record&lt;string, Float32Array&gt;<br/>+ summary: SuitabilitySummary</div>
+      <div class="cm">+ summary → goPct, nogoPct, meanScore</div></div>
+    <div class="cls" style="left:800px;top:256px"><div class="ch">AnalysisRecord</div>
+      <div class="ca">+ id: string<br/>+ createdAt: number<br/>+ layers: TerrainLayers<br/>+ suitByVehicle: Map&lt;string, SuitabilityResult&gt;<br/>+ combined: SuitabilityResult<br/>+ zones: DeploymentZone[]</div></div>
+
+    <div class="cls" style="left:20px;top:384px"><div class="ch">DeploymentZone</div>
+      <div class="ca">+ id, rank: number<br/>+ centroid: LatLng · radiusM: number<br/>+ usableHa, areaHa: number<br/>+ capacity: number · capacityLabel<br/>+ confidence, concealment: number</div></div>
+    <div class="cls" style="left:410px;top:384px"><div class="ch">RouteSegment</div>
+      <div class="ca">+ from, to: LatLng<br/>+ distanceM: number<br/>+ score: number · slopeDeg: number<br/>+ class: 0|1|2 · terrain: string</div></div>
+    <div class="cls" style="left:800px;top:384px"><div class="ch">RouteResult</div>
+      <div class="ca">+ coordinates: LatLng[]<br/>+ distanceM, durationMin, avgScore<br/>+ ascentM, descentM, fuelL<br/>+ segments: RouteSegment[]<br/>+ warnings: string[]</div></div>
+  </div>
+  <div class="foot"><span><b>C1</b> · UML Sınıf Diyagramı</span><span>16 / 24</span></div>
+</section>
+<!-- 17 C1 SEQUENCE -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm C1</span><span class="sep">/</span>UML — Sıralama Diyagramı</div>
+  <h1 class="title">Sıralama diyagramı — arazi analizi isteği</h1>
+  <div class="sub">POST /api/analyze akışı · kesintisiz çizgi = çağrı, kesikli çizgi = dönüş.</div>
+  <div class="rule"></div>
+  <div id="seq"></div>
+  <script>
+  (function(){
+    const xs=[70,240,410,580,750,920,1090];
+    const names=['Analiz Subayı','Web UI','API','TileService','Esri / AWS','TerrainAnalyzer','MobilityEngine'];
+    const msgs=[
+      [0,1,'AOI + araç seçimi',0],
+      [1,2,'POST /api/analyze',0],
+      [2,3,'fetchImagery(bbox)',0],
+      [2,3,'fetchDem(bbox) ∥',0],
+      [3,4,'GET tile · 8∥ · 3 retry',0],
+      [4,3,'PNG / JPEG',1],
+      [3,2,'mozaik: RGB + DEM',1],
+      [2,5,'buildTerrainLayers()',0],
+      [5,2,'TerrainLayers',1],
+      [2,6,'computeSuitability()',0],
+      [6,2,'skor + sınıf',1],
+      [2,6,'findDeploymentZones()',0],
+      [2,1,'JSON: id, stats, zones',1],
+      [1,2,'GET /layer/:id/x.png',0],
+      [2,1,'PNG overlay',1],
+      [1,0,'harita + paneller',1]
+    ];
+    let s='<svg width="1172" height="470" viewBox="0 0 1172 470" style="display:block">';
+    s+='<defs><marker id="sqA" markerWidth="7" markerHeight="7" refX="6.5" refY="2.5" orient="auto"><path d="M0,0 L6,2.5 L0,5 z" fill="#7fa0a8"/></marker></defs>';
+    xs.forEach(function(x,i){
+      s+='<rect x="'+(x-64)+'" y="2" width="128" height="28" rx="3" fill="#16232d" stroke="#2b4451"/>';
+      s+='<text x="'+x+'" y="20" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" fill="#e8f1f2">'+names[i]+'</text>';
+      s+='<line x1="'+x+'" y1="30" x2="'+x+'" y2="452" stroke="#2b4451" stroke-dasharray="3 4"/>';
+    });
+    msgs.forEach(function(m,i){
+      const y=56+i*25, x1=xs[m[0]], x2=xs[m[1]];
+      const dir=x2>x1?1:-1;
+      s+='<line x1="'+(x1+dir*4)+'" y1="'+y+'" x2="'+(x2-dir*6)+'" y2="'+y+'" stroke="'+(m[3]?'#5b7a82':'#7fa0a8')+'" stroke-width="1"'+(m[3]?' stroke-dasharray="4 3"':'')+' marker-end="url(#sqA)"/>';
+      const mx=(x1+x2)/2;
+      s+='<text x="'+mx+'" y="'+(y-4)+'" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7.6" fill="'+(m[3]?'#6d8489':'#a7bdc2')+'">'+m[2]+'</text>';
+    });
+    s+='<rect x="'+(xs[2]-2)+'" y="60" width="4" height="'+(13*25)+'" fill="rgba(55,214,196,.5)"/>';
+    s+='<text x="20" y="462" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#6d8489">Önbellek sıcakken 5–7 arası mesajlar atlanır (ağ isteği yok) → 3.3 s yerine 1.4 s.</text>';
+    s+='</svg>';
+    document.getElementById('seq').innerHTML=s;
+  })();
+  </script>
+  <div class="foot"><span><b>C1</b> · UML Sıralama Diyagramı</span><span>17 / 24</span></div>
+</section>
+
+<!-- 18 C1 FLOWCHART ANALYSIS -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm C1</span><span class="sep">/</span>Akış Şeması — Analiz Hattı</div>
+  <h1 class="title">Akış şeması: uçtan uca analiz</h1>
+  <div class="sub">Tek istekte tamamlanan ardışık hat · tek karar noktası (girdi doğrulama) · hata durumunda erken çıkış.</div>
+  <div class="rule"></div>
+  <svg width="1172" height="470" viewBox="0 0 1172 470" style="display:block">
+    <defs>
+      <marker id="f1A" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#5b7a82"/></marker>
+      <marker id="f1R" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#e25555"/></marker>
+    </defs>
+    <g font-family="Inter, sans-serif" font-size="9.5">
+      <!-- terminal 1 -->
+      <rect x="300" y="6" width="440" height="36" rx="18" fill="rgba(55,214,196,.1)" stroke="#37d6c4"/>
+      <text x="520" y="29" text-anchor="middle" fill="#e8f1f2">Başla · POST /api/analyze</text>
+      <!-- 2 -->
+      <rect x="300" y="52" width="440" height="36" rx="4" fill="#101a22" stroke="#2b4451"/>
+      <text x="520" y="69" text-anchor="middle" fill="#dfeaea">Girdi doğrulama (Zod): bbox, araç kimlikleri,</text>
+      <text x="520" y="81" text-anchor="middle" fill="#a7bdc2">alan ≤ 120 km, east &gt; west, north &gt; south</text>
+      <!-- 3 diamond -->
+      <polygon points="520,96 640,124 520,152 400,124" fill="#101a22" stroke="#e3b341"/>
+      <text x="520" y="127" text-anchor="middle" fill="#e8f1f2">Geçerli mi?</text>
+      <!-- error -->
+      <rect x="760" y="104" width="230" height="40" rx="4" fill="rgba(226,85,85,.08)" stroke="#e25555"/>
+      <text x="875" y="120" text-anchor="middle" fill="#ff9b9b">Hata 400 — geçersiz istek</text>
+      <text x="875" y="133" text-anchor="middle" fill="#a76b6b" font-size="8">(alan / şema / araç)</text>
+      <line x1="640" y1="124" x2="752" y2="124" stroke="#e25555" stroke-width="1" marker-end="url(#f1R)"/>
+      <text x="680" y="119" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#e25555">hayır</text>
+      <!-- 4 -->
+      <rect x="300" y="160" width="440" height="36" rx="4" fill="#101a22" stroke="#2b4451"/>
+      <text x="520" y="177" text-anchor="middle" fill="#dfeaea">Uydu tile'ları + DEM indir (paralel, 8 eşzamanlı, 3 retry)</text>
+      <text x="520" y="189" text-anchor="middle" fill="#6d8489" font-size="8">önbellek: $TMPDIR/geopath-tile-cache · bellek LRU 700</text>
+      <line x1="520" y1="152" x2="520" y2="158" stroke="#5b7a82" stroke-width="1" marker-end="url(#f1A)"/>
+      <text x="528" y="156" font-family="JetBrains Mono, monospace" font-size="7.5" fill="#56c271">evet</text>
+      <!-- 5 -->
+      <rect x="300" y="206" width="440" height="32" rx="4" fill="#101a22" stroke="#2b4451"/>
+      <text x="520" y="226" text-anchor="middle" fill="#dfeaea">Mozaik birleştir · AOI'ye kırp · DEM'i ızgaraya örnekle</text>
+      <!-- 6 -->
+      <rect x="300" y="248" width="440" height="32" rx="4" fill="#101a22" stroke="#2b4451"/>
+      <text x="520" y="268" text-anchor="middle" fill="#dfeaea">İndeksler: vejetasyon · su · doku · yapı · toprak · eğim</text>
+      <!-- 7 -->
+      <rect x="300" y="290" width="440" height="32" rx="4" fill="#101a22" stroke="#2b4451"/>
+      <text x="520" y="310" text-anchor="middle" fill="#dfeaea">Araç başına 6 kriter skoru + 4 sert eşik kapısı</text>
+      <!-- 8 -->
+      <rect x="300" y="332" width="440" height="32" rx="4" fill="rgba(55,214,196,.07)" stroke="#1d8a80"/>
+      <text x="520" y="352" text-anchor="middle" fill="#e8f1f2">Konvoy: hücre bazlı en kısıtlayıcı araç (min) + sınıflandır</text>
+      <!-- 9 -->
+      <rect x="300" y="374" width="440" height="32" rx="4" fill="#101a22" stroke="#2b4451"/>
+      <text x="520" y="394" text-anchor="middle" fill="#dfeaea">Konuşlanma alanı araması (skor alanı → tepe seçimi)</text>
+      <!-- 10 -->
+      <rect x="300" y="416" width="440" height="34" rx="17" fill="rgba(55,214,196,.1)" stroke="#37d6c4"/>
+      <text x="520" y="437" text-anchor="middle" fill="#e8f1f2">Yanıt: JSON özet + katman PNG URL'leri</text>
+    </g>
+    <g stroke="#5b7a82" stroke-width="1" fill="none">
+      <line x1="520" y1="42" x2="520" y2="50" marker-end="url(#f1A)"/>
+      <line x1="520" y1="196" x2="520" y2="204" marker-end="url(#f1A)"/>
+      <line x1="520" y1="238" x2="520" y2="246" marker-end="url(#f1A)"/>
+      <line x1="520" y1="280" x2="520" y2="288" marker-end="url(#f1A)"/>
+      <line x1="520" y1="322" x2="520" y2="330" marker-end="url(#f1A)"/>
+      <line x1="520" y1="364" x2="520" y2="372" marker-end="url(#f1A)"/>
+      <line x1="520" y1="406" x2="520" y2="414" marker-end="url(#f1A)"/>
+    </g>
+    <!-- side annotations -->
+    <g font-family="JetBrains Mono, monospace" font-size="7.5" fill="#6d8489">
+      <text x="790" y="215">her adım saf fonksiyon:</text>
+      <text x="790" y="226">girdi → çıktı, yan etki yok</text>
+      <text x="790" y="300">eşikler: eğim &gt; limit ·</text>
+      <text x="790" y="311">su &gt; geçiş derinliği ·</text>
+      <text x="790" y="322">taşıma &lt; basınç · engel</text>
+      <text x="790" y="386">alan skoru = hareketlilik +</text>
+      <text x="790" y="397">gizlilik + düzlük + kuruluk</text>
+    </g>
+  </svg>
+  <div class="foot"><span><b>C1</b> · Akış Şeması — Analiz</span><span>18 / 24</span></div>
+</section>
+<!-- 19 C1 FLOWCHART ASTAR -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm C1</span><span class="sep">/</span>Akış Şeması — A* Rota</div>
+  <h1 class="title">Akış şeması: en düşük maliyetli rota (A*)</h1>
+  <div class="sub">Maliyet yüzeyi → waypoint zinciri → A* döngüsü (heap) → ölçümleme. Döngü, hedefe ulaşılana veya heap boşalana kadar sürer.</div>
+  <div class="rule"></div>
+  <svg width="1172" height="470" viewBox="0 0 1172 470" style="display:block">
+    <defs>
+      <marker id="f2A" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#5b7a82"/></marker>
+      <marker id="f2G" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#56c271"/></marker>
+      <marker id="f2R" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#e25555"/></marker>
+    </defs>
+    <g font-family="Inter, sans-serif" font-size="9.5" fill="#dfeaea">
+      <rect x="300" y="6" width="440" height="32" rx="16" fill="rgba(55,214,196,.1)" stroke="#37d6c4"/>
+      <text x="520" y="26" text-anchor="middle" fill="#e8f1f2">Başla · findRoute(waypoints)</text>
+
+      <rect x="300" y="50" width="440" height="34" rx="4" fill="#101a22" stroke="#2b4451"/>
+      <text x="520" y="66" text-anchor="middle">Maliyet yüzeyi: c = 1 + 22·(1−s)^2.2 · (0.4 + caution)</text>
+      <text x="520" y="77" text-anchor="middle" fill="#6d8489" font-size="8">NO-GO hücreler ∞ (override açıksa ×3)</text>
+
+      <rect x="300" y="96" width="440" height="30" rx="4" fill="#101a22" stroke="#2b4451"/>
+      <text x="520" y="115" text-anchor="middle">Waypoint'leri bacaklara böl</text>
+
+      <polygon points="520,136 640,163 520,190 400,163" fill="#101a22" stroke="#e3b341"/>
+      <text x="520" y="166" text-anchor="middle" fill="#e8f1f2">Hücre geçilebilir mi?</text>
+
+      <rect x="300" y="198" width="440" height="30" rx="4" fill="#101a22" stroke="#2b4451"/>
+      <text x="520" y="217" text-anchor="middle">Heap başlat · g(start) = 0 · h = Öklid</text>
+
+      <polygon points="520,238 640,266 520,294 400,266" fill="#101a22" stroke="#e3b341"/>
+      <text x="520" y="269" text-anchor="middle" fill="#e8f1f2">Heap boş mu?</text>
+
+      <rect x="300" y="302" width="440" height="30" rx="4" fill="#101a22" stroke="#2b4451"/>
+      <text x="520" y="321" text-anchor="middle">Min f = g + h hücreyi al</text>
+
+      <polygon points="520,342 640,369 520,396 400,369" fill="#101a22" stroke="#e3b341"/>
+      <text x="520" y="372" text-anchor="middle" fill="#e8f1f2">Hedef mi?</text>
+
+      <rect x="300" y="404" width="440" height="28" rx="4" fill="#101a22" stroke="#2b4451"/>
+      <text x="520" y="422" text-anchor="middle">Komşuları genişlet (8 yön) · eğim/limit kapısı</text>
+
+      <rect x="300" y="438" width="440" height="28" rx="4" fill="rgba(55,214,196,.06)" stroke="#1d8a80"/>
+      <text x="520" y="456" text-anchor="middle" fill="#e8f1f2">g güncelle · heap'e ekle (döngü)</text>
+    </g>
+
+    <!-- right side outcomes -->
+    <g font-family="Inter, sans-serif" font-size="9">
+      <rect x="800" y="140" width="290" height="46" rx="4" fill="rgba(74,159,224,.07)" stroke="#2e6a96"/>
+      <text x="945" y="158" text-anchor="middle" fill="#7cbcdf">En yakın kullanılabilir hücreye snap</text>
+      <text x="945" y="172" text-anchor="middle" fill="#6d8489" font-size="8">uyarı olarak rapora eklenir</text>
+
+      <rect x="800" y="242" width="290" height="46" rx="4" fill="rgba(226,85,85,.07)" stroke="#e25555"/>
+      <text x="945" y="260" text-anchor="middle" fill="#ff9b9b">Rota yok → HTTP 422</text>
+      <text x="945" y="274" text-anchor="middle" fill="#a76b6b" font-size="8">su geçişi / limit override önerisi</text>
+
+      <rect x="800" y="344" width="290" height="46" rx="4" fill="rgba(86,194,113,.07)" stroke="#56c271"/>
+      <text x="945" y="362" text-anchor="middle" fill="#8fd8a3">Yolu geri kur · yumuşat (3-tap ×2)</text>
+      <text x="945" y="376" text-anchor="middle" fill="#6d8489" font-size="8">mesafe · süre · yakıt · tırmanış · segment</text>
+
+      <rect x="800" y="412" width="290" height="40" rx="20" fill="rgba(55,214,196,.1)" stroke="#37d6c4"/>
+      <text x="945" y="436" text-anchor="middle" fill="#e8f1f2">Yanıt: RouteResult</text>
+    </g>
+
+    <g stroke="#5b7a82" stroke-width="1" fill="none">
+      <line x1="520" y1="38" x2="520" y2="48" marker-end="url(#f2A)"/>
+      <line x1="520" y1="84" x2="520" y2="94" marker-end="url(#f2A)"/>
+      <line x1="520" y1="126" x2="520" y2="134" marker-end="url(#f2A)"/>
+      <line x1="520" y1="190" x2="520" y2="196" marker-end="url(#f2A)"/>
+      <line x1="520" y1="228" x2="520" y2="236" marker-end="url(#f2A)"/>
+      <line x1="520" y1="294" x2="520" y2="300" marker-end="url(#f2A)"/>
+      <line x1="520" y1="332" x2="520" y2="340" marker-end="url(#f2A)"/>
+      <line x1="520" y1="396" x2="520" y2="402" marker-end="url(#f2A)"/>
+      <line x1="640" y1="163" x2="796" y2="163" marker-end="url(#f2A)"/>
+      <line x1="640" y1="266" x2="796" y2="266" stroke="#e25555" marker-end="url(#f2R)"/>
+      <line x1="640" y1="369" x2="796" y2="369" stroke="#56c271" marker-end="url(#f2G)"/>
+      <line x1="945" y1="390" x2="945" y2="410" stroke="#56c271" marker-end="url(#f2G)"/>
+      <path d="M300,452 L252,452 L252,266 L396,266" stroke="#5b7a82" stroke-dasharray="5 3" marker-end="url(#f2A)"/>
+    </g>
+    <g font-family="JetBrains Mono, monospace" font-size="7.5">
+      <text x="668" y="158" fill="#6d8489">hayır</text>
+      <text x="664" y="261" fill="#e25555">evet</text>
+      <text x="664" y="364" fill="#56c271">evet</text>
+      <text x="540" y="398" fill="#6d8489">hayır</text>
+      <text x="180" y="444" fill="#8aa3a8" font-size="7">döngü</text>
+      <text x="180" y="455" fill="#8aa3a8" font-size="7">her komşu</text>
+      <text x="806" y="200" fill="#7cbcdf">devam</text>
+      <line x1="800" y1="186" x2="760" y2="206" stroke="#2e6a96" stroke-dasharray="4 3" marker-end="url(#f2A)"/>
+    </g>
+  </svg>
+  <div class="foot"><span><b>C1</b> · Akış Şeması — A*</span><span>19 / 24</span></div>
+</section>
+<!-- 20 C2 ER -->
+<section class="slide">
+  <style>
+    .ent{position:absolute;width:320px;background:#0b1218;border:1px solid #2b4451;border-radius:3px;overflow:hidden}
+    .ent .eh{padding:4px 7px;background:#16232d;border-bottom:1px solid #2b4451;font-family:var(--mono);font-size:9px;font-weight:600;color:#37d6c4;letter-spacing:.06em}
+    .ent .ef{padding:3px 7px;font-family:var(--mono);font-size:7.5px;line-height:1.55;color:#a7bdc2;white-space:nowrap}
+    .ent .ef b{color:#e8f1f2;font-weight:500}
+    .pk{color:#e3b341;font-weight:600}
+    .fk{color:#4a9fe0}
+  </style>
+  <div class="kicker"><span class="minor">Bölüm C2</span><span class="sep">/</span>Veritabanı Tasarımı</div>
+  <h1 class="title">Varlık-ilişki (ER) diyagramı</h1>
+  <div class="sub">Mevcut sürüm bellek içi çalışır; aşağıdaki şema <b style="color:var(--amb)">kalıcı sürüm (R2)</b> için tasarlanmıştır. PK = birincil anahtar, FK = yabancı anahtar.</div>
+  <div class="rule"></div>
+  <div style="position:relative;height:500px">
+    <svg width="1172" height="500" style="position:absolute;inset:0;pointer-events:none">
+      <defs><marker id="erA" markerWidth="7" markerHeight="7" refX="6" refY="2.5" orient="auto"><path d="M0,0 L6,2.5 L0,5 z" fill="#5b7a82"/></marker></defs>
+      <g stroke="#5b7a82" stroke-width=".9" fill="none">
+        <line x1="340" y1="80" x2="406" y2="80" marker-end="url(#erA)"/>
+        <line x1="730" y1="80" x2="796" y2="80" marker-end="url(#erA)"/>
+        <line x1="700" y1="152" x2="880" y2="174" marker-end="url(#erA)"/>
+        <path d="M410,110 L358,110 L358,250 L342,250" marker-end="url(#erA)"/>
+        <line x1="410" y1="290" x2="342" y2="290" marker-end="url(#erA)"/>
+        <path d="M410,132 L378,132 L378,338 L180,338 L180,354" marker-end="url(#erA)"/>
+        <line x1="960" y1="332" x2="960" y2="354" marker-end="url(#erA)"/>
+        <line x1="340" y1="428" x2="406" y2="428" marker-end="url(#erA)"/>
+      </g>
+      <g font-family="JetBrains Mono, monospace" font-size="7.5" fill="#8aa3a8">
+        <text x="346" y="76">1</text><text x="392" y="76">N</text>
+        <text x="736" y="76">1</text><text x="782" y="76">N</text>
+        <text x="760" y="160">1 : N</text>
+        <text x="364" y="240">1</text><text x="330" y="240">N</text>
+        <text x="364" y="286">N</text><text x="330" y="286">1</text>
+        <text x="386" y="326">1</text><text x="188" y="349">N</text>
+        <text x="966" y="348">1 : N</text>
+        <text x="346" y="424">1</text><text x="392" y="424">N</text>
+      </g>
+      <g font-family="JetBrains Mono, monospace" font-size="7" fill="#6d8489">
+        <text x="740" y="196">«analiz başına birden çok»</text>
+      </g>
+    </svg>
+
+    <div class="ent" style="left:20px;top:6px"><div class="eh">USER (planlı)</div>
+      <div class="ef"><span class="pk">PK</span> user_id · uuid<br/><b>email</b> · varchar(160) UNIQUE<br/>password_hash · varchar(255)<br/>role · varchar(24)<br/>created_at · timestamptz</div></div>
+
+    <div class="ent" style="left:410px;top:6px"><div class="eh">ANALYSIS</div>
+      <div class="ef"><span class="pk">PK</span> analysis_id · varchar(12)<br/><span class="fk">FK</span> user_id → USER<br/><b>west, south, east, north</b> · numeric(9,6)<br/>resolution_m · numeric(6,2)<br/>mission_profile · varchar(16)<br/>allow_water · boolean · ignore_limits · boolean<br/>created_at · expires_at · timestamptz</div></div>
+
+    <div class="ent" style="left:800px;top:6px"><div class="eh">LAYER_ASSET</div>
+      <div class="ef"><span class="pk">PK</span> layer_id · serial<br/><span class="fk">FK</span> analysis_id → ANALYSIS<br/><b>layer_key</b> · varchar(24)<br/>png_path · text<br/>ramp · varchar(20) · alpha · numeric(3,2)<br/>UNIQUE (analysis_id, layer_key)</div></div>
+
+    <div class="ent" style="left:20px;top:176px"><div class="eh">ANALYSIS_VEHICLE</div>
+      <div class="ef"><span class="pk">PK</span> (analysis_id, vehicle_id)<br/><span class="fk">FK</span> analysis_id → ANALYSIS<br/><span class="fk">FK</span> vehicle_id → VEHICLE_PROFILE<br/><b>is_primary</b> · boolean<br/><i>N:M çözüm tablosu</i></div></div>
+
+    <div class="ent" style="left:410px;top:176px"><div class="eh">VEHICLE_PROFILE</div>
+      <div class="ef"><span class="pk">PK</span> vehicle_id · varchar(24)<br/><b>short_name</b> · varchar(40)<br/>traction · varchar(8)<br/>combat_weight_t · numeric(5,1)<br/>ground_pressure_kpa · int<br/>max_grade_pct · int · wading_depth_m · numeric(4,2)<br/>length_m, width_m · numeric(4,2)</div></div>
+
+    <div class="ent" style="left:800px;top:176px"><div class="eh">SUITABILITY_RESULT</div>
+      <div class="ef"><span class="pk">PK</span> result_id · serial<br/><span class="fk">FK</span> analysis_id → ANALYSIS<br/><span class="fk">FK</span> vehicle_id → VEHICLE_PROFILE <i>(NULL = konvoy)</i><br/><b>mean_score</b> · numeric(5,2)<br/>go_pct · restricted_pct · nogo_pct · numeric(5,2)<br/>score_raster_path · text<br/>histogram · jsonb · created_at</div></div>
+
+    <div class="ent" style="left:20px;top:356px"><div class="eh">ROUTE</div>
+      <div class="ef"><span class="pk">PK</span> route_id · serial<br/><span class="fk">FK</span> analysis_id → ANALYSIS<br/><b>distance_m</b> · int · duration_min · int<br/>avg_score · min_score · numeric(5,2)<br/>ascent_m, descent_m, fuel_l<br/>caution · numeric(3,2)<br/>geometry · jsonb (LineString)</div></div>
+
+    <div class="ent" style="left:410px;top:356px"><div class="eh">ROUTE_SEGMENT</div>
+      <div class="ef"><span class="pk">PK</span> segment_id · bigserial<br/><span class="fk">FK</span> route_id → ROUTE<br/><b>seq</b> · int<br/>from_lat, from_lng, to_lat, to_lng · numeric(9,6)<br/>score · int · slope_deg · numeric(4,1)<br/>terrain_class · varchar(24)<br/>UNIQUE (route_id, seq)</div></div>
+
+    <div class="ent" style="left:800px;top:356px"><div class="eh">DEPLOYMENT_ZONE</div>
+      <div class="ef"><span class="pk">PK</span> zone_id · serial<br/><span class="fk">FK</span> analysis_id → ANALYSIS<br/><b>rank</b> · int · centroid_lat, centroid_lng<br/>radius_m · int · usable_ha · numeric(7,1)<br/>capacity · int · capacity_label · varchar(20)<br/>confidence, concealment · numeric(4,2)<br/>polygon · jsonb · reasons · jsonb</div></div>
+  </div>
+  <div class="g3" style="margin-top:4px">
+    <div class="panel" style="padding:8px 11px"><div class="lbl">İlişkiler</div><div class="note" style="margin-top:2px">1:N → ANALYSIS'ten türetilen tüm çıktılar · N:M → ANALYSIS ↔ VEHICLE_PROFILE (çözüm tablosu ile)</div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Normalizasyon</div><div class="note" style="margin-top:2px">3NF: araç limitleri tek yerde; sonuçlar analiz+araç ikilisine bağlı; segmentler rotaya bağlı</div></div>
+    <div class="panel" style="padding:8px 11px"><div class="lbl">Raster saklama</div><div class="note" style="margin-top:2px">Skor rasterı dosyada (path), özet metrikler tabloda → büyük blob'lar DB'ye girmez</div></div>
+  </div>
+  <div class="foot"><span><b>C2</b> · Veritabanı Tasarımı (ER)</span><span>20 / 24</span></div>
+</section>
+<!-- 21 C3 UI 1 -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm C3</span><span class="sep">/</span>Kullanıcı Arayüzü — Demo (1/2)</div>
+  <h1 class="title">Arayüz: AOI seçimi, analiz ve katman görüntüleme</h1>
+  <div class="sub">Karanlık tema taktik okunabilirlik için seçildi: harita görüntüsü öne çıkar, panel verisi düşük kontrastlı kalır.</div>
+  <div class="rule"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div>
+      <div class="shot"><img src="img/jpg-mobility.jpg"/></div>
+      <div class="cap">01 · Hareketlilik paneli — konvoy skoru, kısıt dağılımı, araç bazlı kırılım</div>
+      <div class="li" style="margin-top:6px"><span class="b">▸</span><span>Sol: AOI (6 hazır bölge + haritada sürükleme), araç profilleri, görev parametreleri</span></div>
+      <div class="li"><span class="b">▸</span><span>Sağ: GO / KISITLI / NO-GO dağılımı, histogram, baskın kısıtlar, araç başına skor</span></div>
+      <div class="li" style="margin-bottom:0"><span class="b">▸</span><span>Harita: uygunluk katmanı (kısıt ağırlıklı saydamlık) + 5 konuşlanma adayı</span></div>
+    </div>
+    <div>
+      <div class="shot"><img src="img/jpg-terrain.jpg"/></div>
+      <div class="cap">02 · Arazi paneli — su olasılığı katmanı, sınıf dağılımı, katman listesi</div>
+      <div class="li" style="margin-top:6px"><span class="b">▸</span><span>8 katman tek tıkla; opaklık kaydırıcısı ve renk lejantı harita üzerinde</span></div>
+      <div class="li"><span class="b">▸</span><span>Su tespiti: kıyı şeridi, baraj gölü ve akarsular doğru maskeleniyor</span></div>
+      <div class="li" style="margin-bottom:0"><span class="b">▸</span><span>Her panelde kaynak atfı ve işlem süresi şeffaf şekilde gösteriliyor</span></div>
+    </div>
+  </div>
+  <div class="g4" style="margin-top:12px">
+    <div class="panel" style="padding:7px 10px"><div class="lbl">Analiz süresi</div><div style="font-family:var(--mono);font-size:11px;margin-top:2px">1.4 – 3.3 s</div></div>
+    <div class="panel" style="padding:7px 10px"><div class="lbl">Raster</div><div style="font-family:var(--mono);font-size:11px;margin-top:2px">933 × 1083 px</div></div>
+    <div class="panel" style="padding:7px 10px"><div class="lbl">Çözünürlük</div><div style="font-family:var(--mono);font-size:11px;margin-top:2px">7.2 m / px</div></div>
+    <div class="panel" style="padding:7px 10px"><div class="lbl">AOI</div><div style="font-family:var(--mono);font-size:11px;margin-top:2px">74.5 km²</div></div>
+  </div>
+  <div class="foot"><span><b>C3</b> · Kullanıcı Arayüzü (1/2)</span><span>21 / 24</span></div>
+</section>
+
+<!-- 22 C3 UI 2 -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm C3</span><span class="sep">/</span>Kullanıcı Arayüzü — Demo (2/2) + Kod</div>
+  <h1 class="title">Rota, konuşlanma, istihbarat ve model kodu</h1>
+  <div class="rule"></div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px">
+    <div>
+      <div class="shot"><img src="img/jpg-route.jpg"/></div>
+      <div class="cap">03 · Rota planlayıcı — 9.9 km, 33 dk, %80 skor</div>
+    </div>
+    <div>
+      <div class="shot"><img src="img/jpg-basing.jpg"/></div>
+      <div class="cap">04 · Konuşlanma — kapasite, gizlilik, güven</div>
+    </div>
+    <div>
+      <div class="shot"><img src="img/jpg-intel.jpg"/></div>
+      <div class="cap">05 · Nokta istihbaratı — bileşen kırılımı</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:12px">
+    <div class="panel" style="padding:10px 12px">
+      <div class="panel-h" style="margin-bottom:6px"><span class="num">&lt;/&gt;</span>Kod: kriter birleşimi ve sert kapı <span style="color:var(--t2);letter-spacing:0;text-transform:none;font-size:8px;margin-left:6px">server/src/mobility.ts</span></div>
+      <pre style="font-family:var(--mono);font-size:7.8px;line-height:1.45;color:#a7bdc2;margin:0;white-space:pre-wrap"><span style="color:#5b7a82">// 6 kriter → ağırlıklı aritmetik + harmonik karışım</span>
+<span style="color:#7cbcdf">for</span> (<span style="color:#7cbcdf">const</span> k <span style="color:#7cbcdf">of</span> Object.keys(weights)) {
+  <span style="color:#7cbcdf">const</span> wk = weights[k];
+  <span style="color:#7cbcdf">const</span> s  = Math.max(<span style="color:#e3b341">0.02</span>, components[k][i]);
+  num += wk * s;  harmNum += wk / s;  wsum += wk;
+}
+<span style="color:#7cbcdf">const</span> arithmetic = num / wsum;        <span style="color:#5b7a82">// ödünleşmeli</span>
+<span style="color:#7cbcdf">const</span> harmonic   = wsum / harmNum;    <span style="color:#5b7a82">// ödünleşmesiz</span>
+<span style="color:#7cbcdf">let</span> combined = <span style="color:#e3b341">0.70</span> * arithmetic + <span style="color:#e3b341">0.30</span> * harmonic;
+
+<span style="color:#7cbcdf">if</span> (slopeRatio &gt; <span style="color:#e3b341">1.02</span> || depth &gt; wade || ratio &gt; <span style="color:#e3b341">1.9</span>)
+  combined = Math.min(combined, <span style="color:#e3b341">0.1</span>);   <span style="color:#e25555">// sert kapı → NO-GO</span></pre>
+    </div>
+    <div>
+      <div class="panel" style="padding:9px 11px;margin-bottom:10px">
+        <div class="panel-h" style="margin-bottom:5px"><span class="num">→</span>Demo akışı (90 sn)</div>
+        <div class="li" style="margin-bottom:3px"><span class="b">1</span><span>Hazır bölge seç · 2 araç işaretle · analizi çalıştır</span></div>
+        <div class="li" style="margin-bottom:3px"><span class="b">2</span><span>Katmanları değiştir, nokta incele (istihbarat sekmesi)</span></div>
+        <div class="li" style="margin-bottom:3px"><span class="b">3</span><span>2 waypoint ile rota çöz, profil grafiğini göster</span></div>
+        <div class="li" style="margin-bottom:0"><span class="b">4</span><span>Konuşlanma kartını aç, GeoJSON dışa aktar</span></div>
+      </div>
+      <div class="panel" style="padding:9px 11px;border-color:rgba(227,179,65,.26);background:rgba(227,179,65,.04)">
+        <div class="panel-h" style="margin-bottom:4px;color:var(--amb)"><span class="num" style="color:var(--amb)">!</span>Tasarım kararı</div>
+        <div class="note" style="color:#cbb98a">Kısıt ağırlıklı saydamlık: iyi zemin neredeyse saydam kalır (görüntü okunur), kötü zemin opaklaşır. Böylece "harita üzerine boyanmış" etkisi oluşmaz.</div>
+      </div>
+    </div>
+  </div>
+  <div class="g4" style="margin-top:12px">
+    <div class="panel" style="padding:8px 11px">
+      <div class="lbl">Rota (demo çıktısı)</div>
+      <div class="mono" style="font-size:12px;margin-top:3px;color:var(--t0)">9.92 km · 33 dk</div>
+      <div class="note" style="margin-top:2px">ort. skor 80 · min 68 · yakıt 3.9 L</div>
+    </div>
+    <div class="panel" style="padding:8px 11px">
+      <div class="lbl">Konuşlanma (demo çıktısı)</div>
+      <div class="mono" style="font-size:12px;margin-top:3px;color:var(--t0)">5 alan · #1 Company</div>
+      <div class="note" style="margin-top:2px">82.2 skor · %53 gizlilik · güven %96</div>
+    </div>
+    <div class="panel" style="padding:8px 11px">
+      <div class="lbl">Harita sürtünmesi</div>
+      <div class="mono" style="font-size:12px;margin-top:3px;color:var(--grn)">0 konsol hatası</div>
+      <div class="note" style="margin-top:2px">E2E tarayıcı testinde doğrulandı</div>
+    </div>
+    <div class="panel" style="padding:8px 11px">
+      <div class="lbl">Dışa aktarma</div>
+      <div class="mono" style="font-size:12px;margin-top:3px;color:var(--t0)">GeoJSON + rapor</div>
+      <div class="note" style="margin-top:2px">7 geometri · QGIS/ArcGIS uyumlu</div>
+    </div>
+  </div>
+  <div class="foot"><span><b>C3</b> · Kullanıcı Arayüzü (2/2)</span><span>22 / 24</span></div>
+</section>
+<!-- 23 C4 TEST -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Bölüm C4</span><span class="sep">/</span>Test Planı ve Sonuçlar</div>
+  <h1 class="title">Test planı — 14 birim + 3 uçtan uca</h1>
+  <div class="sub">Birim testleri sentetik arazi üzerinde ağsız çalışır (deterministik) · E2E testleri gerçek tile servisleriyle tarayıcıda.</div>
+  <div class="rule"></div>
+  <div class="g2" style="gap:14px">
+    <div class="panel" style="padding:9px 11px">
+      <div class="panel-h" style="margin-bottom:6px"><span class="num">T1</span>Motor testleri (npm test)</div>
+      <table class="tbl dense">
+        <thead><tr><th style="width:34px">ID</th><th>Doğrulanan davranış</th><th style="width:44px">Sonuç</th></tr></thead>
+        <tbody>
+          <tr><td class="m">T-01</td><td>Araç kataloğu tutarlılığı (limitler, hız sırası, iz ölçüsü)</td><td><span class="pill ok">Geçti</span></td></tr>
+          <tr><td class="m">T-02</td><td>Matematik primitifleri: kutu bulanıklık, yerel varyans, gradyan, aralık eşleme</td><td><span class="pill ok">Geçti</span></td></tr>
+          <tr><td class="m">T-03</td><td>Chamfer mesafe: komşu = 1, çapraz = √2·n</td><td><span class="pill ok">Geçti</span></td></tr>
+          <tr><td class="m">T-04</td><td>Tüm katmanlar sonlu ve beklenen aralıkta (0–1 / 0–90°)</td><td><span class="pill ok">Geçti</span></td></tr>
+          <tr><td class="m">T-05</td><td>Sentetik gölde su tespiti; ormanda yanlış pozitif yok</td><td><span class="pill ok">Geçti</span></td></tr>
+          <tr><td class="m">T-06</td><td>Eğim, göl kıyısında ovadan daha yüksek</td><td><span class="pill ok">Geçti</span></td></tr>
+          <tr><td class="m">T-07</td><td>Skor sıralaması araç yeteneğiyle tutarlı (6×6 ≤ 8×8 ≤ 4×4)</td><td><span class="pill ok">Geçti</span></td></tr>
+          <tr><td class="m">T-08</td><td>Konvoy skoru hiçbir hücrede en kısıtlayıcı araçtan iyi değil</td><td><span class="pill ok">Geçti</span></td></tr>
+          <tr><td class="m">T-09</td><td>Limit override skoru asla düşürmüyor</td><td><span class="pill ok">Geçti</span></td></tr>
+          <tr><td class="m">T-10</td><td>Rota üretimi + metrik tutarlılığı (mesafe, süre, segment)</td><td><span class="pill ok">Geçti</span></td></tr>
+          <tr><td class="m">T-11</td><td>Alan dışı waypoint reddediliyor</td><td><span class="pill ok">Geçti</span></td></tr>
+          <tr><td class="m">T-12</td><td>2'den az waypoint reddediliyor</td><td><span class="pill ok">Geçti</span></td></tr>
+          <tr><td class="m">T-13</td><td>Konuşlanma alanı sınırları (sıra, kullanılabilir ≤ toplam, güven 0–100)</td><td><span class="pill ok">Geçti</span></td></tr>
+          <tr><td class="m">T-14</td><td>Özet tutarlılığı: histogram tüm hücreleri kapsıyor</td><td><span class="pill ok">Geçti</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <div class="panel" style="padding:9px 11px;margin-bottom:10px">
+        <div class="panel-h" style="margin-bottom:6px"><span class="num">T2</span>Uçtan uca (tarayıcı)</div>
+        <table class="tbl dense">
+          <thead><tr><th style="width:34px">ID</th><th>Senaryo</th><th style="width:44px">Sonuç</th></tr></thead>
+          <tbody>
+            <tr><td class="m">E-01</td><td>AOI sürükle → analiz → rota → konuşlanma → GeoJSON; konsolda hata yok</td><td><span class="pill ok">Geçti</span></td></tr>
+            <tr><td class="m">E-02</td><td>120 km'den büyük AOI → 400 ve kullanıcı uyarısı</td><td><span class="pill ok">Geçti</span></td></tr>
+            <tr><td class="m">E-03</td><td>Analiz yokken rota/istihbarat → yönlendirici uyarı</td><td><span class="pill ok">Geçti</span></td></tr>
+          </tbody>
+        </table>
+        <div class="note" style="margin-top:5px">Ayrıca: <span class="mono">tsc --noEmit</span> (strict) her iki workspace için temiz.</div>
+      </div>
+      <div class="panel" style="padding:9px 11px;margin-bottom:10px;border-color:rgba(226,85,85,.26);background:rgba(226,85,85,.04)">
+        <div class="panel-h" style="margin-bottom:5px;color:#ff9b9b"><span class="num" style="color:#ff9b9b">!</span>Yapılmayan test — model doğrulama</div>
+        <div class="note" style="color:#d9b3b3">Skorların gerçek saha geçilebilirliği ile uyumu <b>ölçülmedi</b>. Doğruluk / kesinlik / geri çağırma değeri yok. Bu, projenin en büyük bilimsel eksiği ve R1 görevi.</div>
+      </div>
+      <div class="g2" style="gap:8px">
+        <div class="panel" style="padding:8px 10px"><div class="lbl">Birim test</div><div class="mono" style="font-size:15px;color:var(--grn);margin-top:2px">14 / 14</div></div>
+        <div class="panel" style="padding:8px 10px"><div class="lbl">Uçtan uca</div><div class="mono" style="font-size:15px;color:var(--grn);margin-top:2px">3 / 3</div></div>
+      </div>
+      <div class="note" style="margin-top:8px">Test verisi: 96×72 sentetik raster (orman / ova / göl) + gerçek AOI (İstanbul Belgrat Ormanı, 74.5 km²).</div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:11px;padding:9px 12px">
+    <div class="panel-h" style="margin-bottom:5px"><span class="num">→</span>Test stratejisi</div>
+    <div class="g4" style="gap:10px">
+      <div><div class="lbl">Piramit</div><div class="note" style="margin-top:2px">14 birim (hızlı, ağsız) → 3 E2E (yavaş, gerçek servis). Orta katman bilinçli olarak atlandı.</div></div>
+      <div><div class="lbl">Neden sentetik?</div><div class="note" style="margin-top:2px">Bilinen cevaplı arazi: göl nerede, orman nerede belli → yanlış pozitif ölçülebilir.</div></div>
+      <div><div class="lbl">Determinizm</div><div class="note" style="margin-top:2px">Rastgelelik yok; aynı girdi aynı çıktı → testler kırılgan değil.</div></div>
+      <div><div class="lbl">Eksik katman</div><div class="note" style="margin-top:2px">Gerçek saha doğrulaması (T9) yapılmadı; kalibrasyon testi R1 kapsamında.</div></div>
+    </div>
+  </div>
+  <div class="foot"><span><b>C4</b> · Test Planı</span><span>23 / 24</span></div>
+</section>
+
+<!-- 24 CLOSING -->
+<section class="slide">
+  <div class="kicker"><span class="minor">Özet</span><span class="sep">/</span>Kapanış</div>
+  <h1 class="title">Neredeyiz, sırada ne var?</h1>
+  <div class="rule"></div>
+  <div class="g3" style="gap:14px;margin-bottom:14px">
+    <div class="panel">
+      <div class="panel-h"><span class="num">✓</span>Tamamlandı</div>
+      <div class="li"><span class="b">▸</span><span>Uçtan uca çalışan analiz hattı (görüntü + DEM → indeks)</span></div>
+      <div class="li"><span class="b">▸</span><span>7 araç profili, 6 kriterli skor, konvoy darboğazı</span></div>
+      <div class="li"><span class="b">▸</span><span>A* rota, konuşlanma araması</span></div>
+      <div class="li"><span class="b">▸</span><span>5 sekmeli arayüz, 8 katman, dışa aktarma</span></div>
+      <div class="li" style="margin-bottom:0"><span class="b">▸</span><span>14 birim + 3 E2E test, dokümantasyon</span></div>
+    </div>
+    <div class="panel" style="border-color:rgba(227,179,65,.3);background:rgba(227,179,65,.04)">
+      <div class="panel-h" style="color:var(--amb)"><span class="num" style="color:var(--amb)">→</span>Sırada</div>
+      <div class="li"><span class="b" style="color:var(--amb)">1</span><span><b>Doğrulama + kalibrasyon</b> (R1) — en yüksek öncelik</span></div>
+      <div class="li"><span class="b" style="color:var(--amb)">2</span><span>Kalıcı veritabanı (R2) — ER şeması hazır</span></div>
+      <div class="li"><span class="b" style="color:var(--amb)">3</span><span>Bulut/gölge maskesi, temporal kompozit</span></div>
+      <div class="li"><span class="b" style="color:var(--amb)">4</span><span>Kimlik doğrulama, Docker/CI</span></div>
+      <div class="li" style="margin-bottom:0"><span class="b" style="color:var(--amb)">5</span><span>Köprü/geçit manuel işaretleme</span></div>
+    </div>
+    <div class="panel">
+      <div class="panel-h"><span class="num">i</span>Tek cümle</div>
+      <div style="font-size:11.5px;line-height:1.6;color:var(--t0);margin-top:4px">
+        GEOPATH, aynı araziyi <b style="color:var(--acc)">araçtan bağımsız</b> değil, <b style="color:var(--acc)">aracın teknik limitlerine göre</b> değerlendiren;
+        her kararı gerekçelendirebilen ve tekrarlanabilir bir karar destek prototipidir.
+      </div>
+      <div class="divider" style="height:1px;background:var(--line);margin:10px 0"></div>
+      <div class="note">Sonraki adım doğrulama: skorlar bugün <b>göreli</b>; saha verisiyle kalibre edildiğinde mutlak anlam kazanacak.</div>
+    </div>
+  </div>
+  <div class="panel" style="padding:12px 14px;border-color:rgba(55,214,196,.3);background:rgba(55,214,196,.045);display:flex;align-items:center;gap:16px">
+    <div class="mono" style="font-size:9px;letter-spacing:.16em;color:var(--acc)">CANLI DEMO</div>
+    <div style="font-size:11px;color:var(--t1)">localhost:5173 · <span class="mono" style="color:var(--t0)">npm run dev</span> · 75 km² analiz ~3 s</div>
+    <div style="margin-left:auto;display:flex;gap:18px">
+      <div class="stat" style="border-left-color:var(--acc)"><div class="v" style="font-size:15px">%98</div><div class="l">must-have</div></div>
+      <div class="stat"><div class="v" style="font-size:15px">83 sa</div><div class="l">toplam emek</div></div>
+      <div class="stat"><div class="v" style="font-size:15px">0</div><div class="l">açık tip hatası</div></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:52px;right:52px;bottom:46px;text-align:center;font-family:var(--mono);font-size:16px;letter-spacing:.3em;color:var(--t2)">
+    SORULAR
+  </div>
+  <div class="foot"><span><b>GEOPATH</b> · Teşekkürler</span><span>24 / 24</span></div>
+</section>
+</body>
+</html>

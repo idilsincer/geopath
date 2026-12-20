@@ -1,0 +1,17 @@
+# Dependencies and generated builds
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Runtime and test output
+.cache/
+coverage/
+*.log
+
+# Local machine files
+.DS_Store
